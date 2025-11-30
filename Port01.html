@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hardik | Product Manager</title>
+    
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Config for Obsidian Teal Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: {
+                            bg: '#0D1117',      // Obsidian
+                            card: '#161B22',    // Deep Graphite
+                            text: '#C9D1D9',    // Silver Mist
+                            accent: '#00D4B0',  // Electric Teal
+                            neutral: '#6B7280', // Gray Neutral
+                            border: 'rgba(107, 114, 128, 0.3)' // Neutral with opacity
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Clash Display', 'sans-serif'], 
+                    },
+                    animation: {
+                        'spin-slow': 'spin 8s linear infinite',
+                        'scroll': 'scroll 40s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 7s ease-in-out infinite 1s',
+                        'float-fast': 'float 5s ease-in-out infinite 0.5s',
+                        'scan': 'scan 4s linear infinite',
+                        'pulse-glow': 'pulse-glow 3s infinite',
+                        'border-wave': 'border-wave 4s ease infinite',
+                        'grow-width': 'grow-width 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+                    },
+                    keyframes: {
+                        scroll: {
+                            '0%': { transform: 'translateX(0)' },
+                            '100%': { transform: 'translateX(-50%)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        scan: {
+                            '0%': { backgroundPosition: '200% 0' },
+                            '100%': { backgroundPosition: '-200% 0' }
+                        },
+                        'pulse-glow': {
+                            '0%, 100%': { boxShadow: '0 0 5px rgba(0, 212, 176, 0.1)', borderColor: 'rgba(107, 114, 128, 0.3)' },
+                            '50%': { boxShadow: '0 0 15px rgba(0, 212, 176, 0.3)', borderColor: 'rgba(0, 212, 176, 0.5)' },
+                        },
+                        'border-wave': {
+                            '0%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' },
+                            '100%': { backgroundPosition: '0% 50%' },
+                        },
+                        'grow-width': {
+                            'from': { width: '0' },
+                            'to': { width: '100%' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Imports */
+        @import url('https://api.fontshare.com/v2/css?f[]=clash-display@700,600,500,400&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+        body {
+            background-color: #0D1117;
+            color: #C9D1D9;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0D1117; }
+        ::-webkit-scrollbar-thumb { background: #161B22; border: 1px solid #6B7280; border-radius: 4px; }
+
+        /* General Animations */
+        .reveal-node { opacity: 0; filter: blur(10px); transform: translateY(30px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-node.visible { opacity: 1; filter: blur(0); transform: translateY(0); }
+
+        /* Beam Button */
+        .beam-btn { position: relative; background: rgba(13, 17, 23, 0.9); overflow: hidden; border-radius: 4px; z-index: 0; border: 1px solid #6B7280; color: #00D4B0; font-family: 'Clash Display', sans-serif; font-weight: 600; letter-spacing: 0.05em; }
+        .beam-btn::before { content: ''; position: absolute; top: 50%; left: 50%; width: 150%; height: 150%; background: conic-gradient(transparent, transparent, #00D4B0, transparent, transparent); transform: translate(-50%, -50%); animation: spin 4s linear infinite; opacity: 0; transition: opacity 0.3s; z-index: -2; }
+        .beam-btn:hover::before { opacity: 1; }
+
+        /* Flashlight */
+        .flashlight-card { background-color: #161B22; border: 1px solid rgba(107, 114, 128, 0.2); position: relative; overflow: hidden; transition: transform 0.3s ease, background-color 0.3s ease; }
+        .flashlight-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(600px circle at var(--mouse-x, 0) var(--mouse-y, 0), rgba(0, 212, 176, 0.05), transparent 40%); opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 2; }
+        .flashlight-card:hover::before { opacity: 1; }
+        .flashlight-card::after { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(400px circle at var(--mouse-x, 0) var(--mouse-y, 0), rgba(0, 212, 176, 0.3), transparent 40%); z-index: 1; opacity: 0; transition: opacity 0.3s; pointer-events: none; -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; padding: 1px; }
+        .flashlight-card:hover::after { opacity: 1; }
+
+        /* Marquee */
+        .marquee-mask { mask-image: linear-gradient(to right, transparent, #0D1117 10%, #0D1117 90%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #0D1117 10%, #0D1117 90%, transparent); }
+
+        /* Backgrounds */
+        .tech-grid { background-size: 40px 40px; background-image: linear-gradient(to right, rgba(107, 114, 128, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(107, 114, 128, 0.03) 1px, transparent 1px); opacity: 0.5; mask-image: radial-gradient(circle at center, black 40%, transparent 90%); }
+        #fluid-grid-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.6; }
+
+        /* Spotlight Text */
+        .spotlight-text { color: #1F2937; background-image: radial-gradient(350px circle at var(--x) var(--y), #FFFFFF 0%, #00D4B0 30%, rgba(31, 41, 55, 1) 100%); background-size: auto; background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; transition: opacity 0.2s ease; }
+
+        /* SCANNER ANIMATION FOR TECH GRID */
+        .tech-scan-container { position: relative; overflow: hidden; }
+        .tech-scan-container::after { content: ''; position: absolute; top: 0; left: -100%; width: 200%; height: 100%; background: linear-gradient(90deg, transparent 0%, rgba(0, 212, 176, 0.0) 45%, rgba(0, 212, 176, 0.2) 50%, rgba(0, 212, 176, 0.0) 55%, transparent 100%); transform: skewX(-20deg); animation: scan 4s linear infinite; pointer-events: none; z-index: 10; }
+
+        .tech-chip { transition: all 0.3s ease; }
+        .tech-chip:hover { background: rgba(0, 212, 176, 0.15); border-color: #00D4B0; box-shadow: 0 0 15px rgba(0, 212, 176, 0.3); transform: translateY(-2px); color: white; }
+
+        /* LEVITATION ANIMATION FOR DOMAIN */
+        .levitate-1 { animation: float 6s ease-in-out infinite; }
+        .levitate-2 { animation: float-delayed 7s ease-in-out infinite; }
+        .levitate-3 { animation: float-fast 5s ease-in-out infinite; }
+
+        /* ACTIVE CARD ANIMATION (Continuous Wave) */
+        .active-product-card {
+            position: relative;
+            background: #161B22;
+            overflow: hidden;
+        }
+        /* Animated Border Effect */
+        .active-product-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            padding: 1px;
+            border-radius: 0.75rem; 
+            background: linear-gradient(90deg, rgba(107, 114, 128, 0.3), rgba(0, 212, 176, 0.5), rgba(107, 114, 128, 0.3));
+            background-size: 200% 100%;
+            animation: border-wave 3s linear infinite;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* Line Growth Animation */
+        .reveal-node.visible .grow-line {
+            animation: grow-width 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        
+        // --- CUSTOM ICONS ---
+        const Icon = ({ children, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>{children}</svg>
+        );
+
+        const ArrowLeft = ({ className }) => (<Icon className={className}><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></Icon>);
+        const ArrowRight = ({ className }) => (<Icon className={className}><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></Icon>);
+        const ArrowUpRight = ({ className }) => (<Icon className={className}><path d="M7 7h10v10"/><path d="M7 17 17 7"/></Icon>);
+        const Target = ({ className }) => (<Icon className={className}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></Icon>);
+        const Users = ({ className }) => (<Icon className={className}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></Icon>);
+        const BarChart3 = ({ className }) => (<Icon className={className}><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></Icon>);
+        const Rocket = ({ className }) => (<Icon className={className}><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></Icon>);
+        const Mail = ({ className }) => (<Icon className={className}><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></Icon>);
+        const Linkedin = ({ className }) => (<Icon className={className}><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></Icon>);
+        const ProductHunt = ({ className }) => (<Icon className={className}><circle cx="12" cy="12" r="10"/><path d="M10 8h4a2 2 0 0 1 0 4h-4v5"/></Icon>);
+        const Briefcase = ({ className }) => (<Icon className={className}><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></Icon>);
+        const Code2 = ({ className }) => (<Icon className={className}><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></Icon>);
+        const Play = ({ className }) => (<Icon className={className}><polygon points="5 3 19 12 5 21 5 3"/></Icon>);
+        const Award = ({ className }) => (<Icon className={className}><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></Icon>);
+        const X = ({ className }) => (<Icon className={className}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></Icon>);
+        const Phone = ({ className }) => (<Icon className={className}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></Icon>);
+        const Check = ({ className }) => (<Icon className={className}><polyline points="20 6 9 17 4 12"></polyline></Icon>);
+
+        // --- COMPONENTS ---
+
+        // 1. Fluid Grid Hero
+        const FluidGridHero = ({ children }) => {
+            const canvasRef = useRef(null);
+            const containerRef = useRef(null);
+            
+            useEffect(() => {
+                const canvas = canvasRef.current;
+                const ctx = canvas.getContext('2d');
+                let width, height;
+                let animationFrameId;
+                const gridSize = 40; 
+                const pointSize = 1.5;
+                const points = [];
+                const mouse = { x: -1000, y: -1000 };
+                const stiffness = 0.1;
+                const damping = 0.85;
+                const interactionRadius = 150;
+                
+                const resize = () => {
+                    width = canvas.width = containerRef.current.offsetWidth;
+                    height = canvas.height = containerRef.current.offsetHeight;
+                    points.length = 0;
+                    for (let x = 0; x <= width; x += gridSize) {
+                        for (let y = 0; y <= height; y += gridSize) {
+                            points.push({ x: x, y: y, originX: x, originY: y, vx: 0, vy: 0, color: 'rgba(107, 114, 128, 0.4)' });
+                        }
+                    }
+                };
+                
+                const update = () => {
+                    ctx.clearRect(0, 0, width, height);
+                    for (let i = 0; i < points.length; i++) {
+                        const p = points[i];
+                        const dx = mouse.x - p.x;
+                        const dy = mouse.y - p.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < interactionRadius) {
+                            const force = (interactionRadius - dist) / interactionRadius;
+                            const angle = Math.atan2(dy, dx);
+                            p.vx -= Math.cos(angle) * force * 1.5;
+                            p.vy -= Math.sin(angle) * force * 1.5;
+                            p.color = `rgba(0, 212, 176, ${force})`; 
+                        } else {
+                            p.color = 'rgba(107, 114, 128, 0.4)';
+                        }
+                        const ox = p.originX - p.x;
+                        const oy = p.originY - p.y;
+                        p.vx += ox * stiffness;
+                        p.vy += oy * stiffness;
+                        p.vx *= damping;
+                        p.vy *= damping;
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, pointSize, 0, Math.PI * 2);
+                        ctx.fillStyle = p.color;
+                        ctx.fill();
+                    }
+                    animationFrameId = requestAnimationFrame(update);
+                };
+                const handleMouseMove = (e) => {
+                    const rect = canvas.getBoundingClientRect();
+                    mouse.x = e.clientX - rect.left;
+                    mouse.y = e.clientY - rect.top;
+                };
+                const handleMouseLeave = () => { mouse.x = -1000; mouse.y = -1000; };
+                window.addEventListener('resize', resize);
+                containerRef.current.addEventListener('mousemove', handleMouseMove);
+                containerRef.current.addEventListener('mouseleave', handleMouseLeave);
+                resize();
+                update();
+                return () => {
+                    window.removeEventListener('resize', resize);
+                    if(containerRef.current) {
+                        containerRef.current.removeEventListener('mousemove', handleMouseMove);
+                        containerRef.current.removeEventListener('mouseleave', handleMouseLeave);
+                    }
+                    cancelAnimationFrame(animationFrameId);
+                };
+            }, []);
+            return (<div ref={containerRef} className="hero-container relative min-h-screen overflow-hidden bg-obsidian-bg"><canvas ref={canvasRef} id="fluid-grid-canvas"></canvas>{children}</div>);
+        };
+
+        // 2. Spotlight Heading
+        const SpotlightHeading = ({ text, className = "" }) => {
+            const containerRef = useRef(null);
+            const handleMouseMove = (e) => {
+                if (!containerRef.current) return;
+                const rect = containerRef.current.getBoundingClientRect();
+                containerRef.current.style.setProperty('--x', `${e.clientX - rect.left}px`);
+                containerRef.current.style.setProperty('--y', `${e.clientY - rect.top}px`);
+            };
+            return (
+                <div ref={containerRef} className={`spotlight-wrapper inline-block ${className}`} onMouseMove={handleMouseMove}>
+                    <h1 className="text-5xl md:text-8xl font-display font-bold tracking-tight mb-8 leading-[0.9] uppercase spotlight-text cursor-default select-none">{text}</h1>
+                </div>
+            );
+        };
+
+        // 3. Reveal
+        const Reveal = ({ children, delay = 0, className = "" }) => {
+            const ref = useRef(null);
+            useEffect(() => {
+                const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) entry.target.classList.add('visible'); }, { threshold: 0.1 });
+                if (ref.current) observer.observe(ref.current);
+                return () => observer.disconnect();
+            }, []);
+            return (<div ref={ref} className={`reveal-node ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>);
+        };
+
+        // 4. Marquee (Text Based)
+        const Marquee = ({ items, speed = "40s" }) => (
+            <div className="relative flex overflow-hidden marquee-mask w-full">
+                <div className="animate-scroll flex min-w-full shrink-0 items-center justify-around gap-8 md:gap-12 py-8" style={{ animationDuration: speed }}>
+                    {items.map((item, i) => <div key={`a-${i}`} className="flex-shrink-0 transition-all duration-300 hover:scale-110 opacity-70 hover:opacity-100 cursor-pointer">{item}</div>)}
+                    {items.map((item, i) => <div key={`b-${i}`} className="flex-shrink-0 transition-all duration-300 hover:scale-110 opacity-70 hover:opacity-100 cursor-pointer">{item}</div>)}
+                </div>
+            </div>
+        );
+
+        // 5. Contact Modal
+        const ContactModal = ({ isOpen, onClose }) => {
+            const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+            const [errors, setErrors] = useState({});
+            const [isSubmitted, setIsSubmitted] = useState(false);
+
+            if (!isOpen) return null;
+
+            // Reset state when modal opens/closes if needed, 
+            // but for simple UX we keep state until explicit close or refresh.
+            // A useEffect could reset isSubmitted on isOpen change if desired.
+
+            const validateEmail = (email) => {
+                // Standard regex for email validation
+                const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return regex.test(email);
+            };
+
+            const handleChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({ ...prev, [name]: value }));
+                // Clear error when user starts typing
+                if (errors[name]) {
+                    setErrors(prev => ({ ...prev, [name]: '' }));
+                }
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                const newErrors = {};
+
+                // Validation Logic
+                if (!formData.name.trim()) {
+                    newErrors.name = "Name is required";
+                }
+
+                if (!formData.email.trim()) {
+                    newErrors.email = "Email is required";
+                } else if (!validateEmail(formData.email)) {
+                    newErrors.email = "Please enter a valid email address";
+                }
+
+                if (Object.keys(newErrors).length > 0) {
+                    setErrors(newErrors);
+                    return;
+                }
+
+                // If validation passes, show success message
+                setIsSubmitted(true);
+            };
+
+            const handleClose = () => {
+                setIsSubmitted(false);
+                setFormData({ name: '', email: '', message: '' });
+                onClose();
+            }
+
+            return (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center px-4">
+                    <div 
+                        className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300"
+                        onClick={handleClose}
+                    ></div>
+                    <div className="relative w-full max-w-lg bg-obsidian-card border border-obsidian-border rounded-2xl p-8 shadow-2xl transform transition-all duration-300 scale-100 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+                        <button 
+                            onClick={handleClose}
+                            className="absolute top-4 right-4 text-obsidian-neutral hover:text-white transition-colors z-10"
+                        >
+                            <X className="w-6 h-6" />
+                        </button>
+                        
+                        {!isSubmitted ? (
+                            <>
+                                <h2 className="text-3xl font-display font-bold text-white mb-2">Let's Connect</h2>
+                                <p className="text-obsidian-text mb-8">Have a product challenge or just want to chat? Reach out directly.</p>
+                                
+                                <div className="space-y-4 mb-8">
+                                    <a href="tel:+918810567988" className="flex items-center gap-4 p-4 rounded-xl bg-obsidian-bg/50 border border-obsidian-border hover:border-obsidian-accent group transition-all duration-300">
+                                        <div className="w-10 h-10 rounded-full bg-obsidian-accent/10 flex items-center justify-center text-obsidian-accent group-hover:scale-110 transition-transform">
+                                            <Phone className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-obsidian-neutral uppercase tracking-wider font-bold mb-0.5">Mobile / WhatsApp</p>
+                                            <p className="text-white font-mono text-sm">+91-8810567988</p>
+                                        </div>
+                                    </a>
+                                    
+                                    <a href="mailto:hardikrastogi37@gmail.com" className="flex items-center gap-4 p-4 rounded-xl bg-obsidian-bg/50 border border-obsidian-border hover:border-obsidian-accent group transition-all duration-300">
+                                        <div className="w-10 h-10 rounded-full bg-obsidian-accent/10 flex items-center justify-center text-obsidian-accent group-hover:scale-110 transition-transform">
+                                            <Mail className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-obsidian-neutral uppercase tracking-wider font-bold mb-0.5">Email Address</p>
+                                            <p className="text-white font-mono text-sm">hardikrastogi37@gmail.com</p>
+                                        </div>
+                                    </a>
+
+                                    <a href="https://www.linkedin.com/in/hardik-212372248/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 p-4 rounded-xl bg-obsidian-bg/50 border border-obsidian-border hover:border-obsidian-accent group transition-all duration-300">
+                                        <div className="w-10 h-10 rounded-full bg-obsidian-accent/10 flex items-center justify-center text-obsidian-accent group-hover:scale-110 transition-transform">
+                                            <Linkedin className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <p className="text-xs text-obsidian-neutral uppercase tracking-wider font-bold mb-0.5">LinkedIn</p>
+                                            <p className="text-white font-mono text-sm">hardik-212372248</p>
+                                        </div>
+                                    </a>
+                                </div>
+
+                                <div className="relative mb-6">
+                                    <div className="absolute inset-0 flex items-center">
+                                        <div className="w-full border-t border-obsidian-border"></div>
+                                    </div>
+                                    <div className="relative flex justify-center text-sm">
+                                        <span className="px-2 bg-obsidian-card text-obsidian-neutral uppercase tracking-widest text-xs">Or send a message</span>
+                                    </div>
+                                </div>
+
+                                <form className="space-y-4" onSubmit={handleSubmit}>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-xs font-bold text-obsidian-neutral uppercase tracking-wider mb-1">Name</label>
+                                            <input 
+                                                type="text" 
+                                                name="name"
+                                                value={formData.name}
+                                                onChange={handleChange}
+                                                className={`w-full bg-obsidian-bg border ${errors.name ? 'border-red-500' : 'border-obsidian-border'} rounded-lg px-4 py-3 text-white focus:border-obsidian-accent focus:outline-none transition-colors text-sm font-sans placeholder-obsidian-neutral/50`}
+                                                placeholder="Your Name"
+                                            />
+                                            {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-bold text-obsidian-neutral uppercase tracking-wider mb-1">Email</label>
+                                            <input 
+                                                type="email" 
+                                                name="email"
+                                                value={formData.email}
+                                                onChange={handleChange}
+                                                className={`w-full bg-obsidian-bg border ${errors.email ? 'border-red-500' : 'border-obsidian-border'} rounded-lg px-4 py-3 text-white focus:border-obsidian-accent focus:outline-none transition-colors text-sm font-sans placeholder-obsidian-neutral/50`}
+                                                placeholder="you@email.com"
+                                            />
+                                            {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-obsidian-neutral uppercase tracking-wider mb-1">
+                                            Message <span className="text-[10px] opacity-70 normal-case tracking-normal ml-1">(Optional)</span>
+                                        </label>
+                                        <textarea 
+                                            name="message"
+                                            value={formData.message}
+                                            onChange={handleChange}
+                                            rows="3"
+                                            className="w-full bg-obsidian-bg border border-obsidian-border rounded-lg px-4 py-3 text-white focus:border-obsidian-accent focus:outline-none transition-colors text-sm font-sans placeholder-obsidian-neutral/50"
+                                            placeholder="Tell me about your project..."
+                                        ></textarea>
+                                    </div>
+                                    
+                                    <button className="w-full beam-btn py-3 text-sm uppercase tracking-widest font-bold mt-2 hover:bg-obsidian-accent/10 transition-colors">
+                                        Send Message
+                                    </button>
+                                </form>
+                            </>
+                        ) : (
+                            <div className="py-12 flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-500">
+                                <div className="w-20 h-20 rounded-full bg-obsidian-accent/10 flex items-center justify-center text-obsidian-accent mb-6 shadow-[0_0_30px_rgba(0,212,176,0.3)]">
+                                    <Check className="w-10 h-10" />
+                                </div>
+                                <h3 className="text-2xl font-display font-bold text-white mb-3">Message Sent!</h3>
+                                <p className="text-obsidian-text max-w-xs leading-relaxed">
+                                    Thank you for reaching out, I will get back to you as soon as possible.
+                                </p>
+                                <button 
+                                    onClick={handleClose}
+                                    className="mt-8 px-8 py-2 rounded-lg border border-obsidian-border text-obsidian-neutral hover:text-white hover:border-white transition-colors text-sm uppercase tracking-wider"
+                                >
+                                    Close
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // 6. Card Rotator
+        const ProjectRotator = () => {
+            const [active, setActive] = useState(0);
+            const projects = [
+                { title: "FinTech Dashboard", category: "Product Strategy", desc: "Led the 0-1 launch of a B2B analytics platform. Improved retention by 40%.", metrics: ["$2M ARR", "40% Retention", "5k+ Users"] },
+                { title: "HealthStream App", category: "Mobile Growth", desc: "Revamped onboarding flow increasing conversion rate from 12% to 28%.", metrics: ["28% Conversion", "4.8 App Rating", "150k MAU"] },
+                { title: "Enterprise AI Suite", category: "SaaS Enterprise", desc: "Managed integration of LLM features into existing workflow tools.", metrics: ["10 Enterprise Deals", "30% Efficiency", "AI Integration"] }
+            ];
+            const next = () => setActive((prev) => (prev + 1) % projects.length);
+            const prev = () => setActive((prev) => (prev - 1 + projects.length) % projects.length);
+            return (
+                <div className="relative w-full max-w-lg md:max-w-4xl mx-auto h-[550px] md:h-[450px]">
+                    <div className="relative w-full h-full perspective-1000">
+                        {projects.map((project, idx) => {
+                            const isActive = idx === active;
+                            let style = "opacity-0 scale-90 translate-y-8 z-0 pointer-events-none";
+                            if (isActive) style = "opacity-100 scale-100 translate-y-0 z-20";
+                            else if (idx === (active + 1) % projects.length) style = "opacity-0 scale-95 md:translate-x-12 translate-y-4 md:translate-y-0 rotate-3 z-10";
+                            return (
+                                <div key={idx} className={`absolute inset-0 transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] ${style}`}>
+                                    <div className="w-full h-full bg-obsidian-card border border-obsidian-border rounded-xl p-6 md:p-12 flex flex-col justify-between shadow-[0_0_50px_rgba(0,0,0,0.5)] relative overflow-hidden group">
+                                        <div className="absolute top-0 right-0 w-64 h-64 bg-obsidian-accent/5 blur-[80px] rounded-full pointer-events-none group-hover:bg-obsidian-accent/10 transition-colors duration-500"></div>
+                                        <div>
+                                            <div className="inline-block px-3 py-1 mb-4 text-xs font-bold tracking-wider text-obsidian-accent uppercase border border-obsidian-border rounded-md font-sans bg-obsidian-accent/5">{project.category}</div>
+                                            <h3 className="text-3xl md:text-5xl font-display font-black mb-6 text-white leading-tight uppercase tracking-wide">{project.title}</h3>
+                                            <p className="text-base md:text-lg text-obsidian-text max-w-lg mb-8 font-light">{project.desc}</p>
+                                        </div>
+                                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 border-t border-obsidian-border pt-8">
+                                            {project.metrics.map((m, i) => <div key={i}><div className="text-white font-display font-bold text-lg md:text-xl">{m.split(' ')[0]}</div><div className="text-obsidian-neutral text-[10px] md:text-xs uppercase tracking-wide font-sans mt-1">{m.split(' ').slice(1).join(' ')}</div></div>)}
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                    <div className="absolute -bottom-16 md:-bottom-20 right-0 flex gap-4">
+                        <button onClick={prev} className="p-4 rounded-lg border border-obsidian-border bg-obsidian-bg hover:bg-obsidian-card transition-colors group text-obsidian-neutral hover:text-obsidian-accent"><ArrowLeft className="w-6 h-6" /></button>
+                        <button onClick={next} className="p-4 rounded-lg border border-obsidian-border bg-obsidian-bg hover:bg-obsidian-card transition-colors group text-obsidian-neutral hover:text-obsidian-accent"><ArrowRight className="w-6 h-6" /></button>
+                    </div>
+                </div>
+            );
+        };
+
+        // 6. Flashlight Grid (With Floating Animation)
+        const FlashlightGrid = () => {
+            const containerRef = useRef(null);
+            const handleMouseMove = (e) => {
+                if (!containerRef.current) return;
+                const cards = containerRef.current.getElementsByClassName('flashlight-card');
+                for (const card of cards) {
+                    const rect = card.getBoundingClientRect();
+                    card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                    card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+                }
+            };
+            const services = [
+                { icon: <Target className="w-8 h-8 text-obsidian-accent animate-float" />, title: "Strategy & Roadmap", desc: "Defining product vision and executing iterative roadmaps aligned with business goals." },
+                { icon: <Users className="w-8 h-8 text-obsidian-neutral animate-float-delayed" />, title: "User Research", desc: "Deep diving into user needs through qualitative interviews and quantitative data analysis." },
+                { icon: <BarChart3 className="w-8 h-8 text-obsidian-neutral animate-float-fast" />, title: "Data Analytics", desc: "Setting up KPIs, dashboards, and utilizing SQL/Python to uncover growth opportunities." },
+                { icon: <Rocket className="w-8 h-8 text-obsidian-accent animate-float" />, title: "Go-to-Market", desc: "Coordinating with marketing and sales for impactful product launches and adoption." },
+            ];
+            return (
+                <div ref={containerRef} onMouseMove={handleMouseMove} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {services.map((item, i) => (
+                        <Reveal key={i} delay={i * 100}>
+                            <div className="flashlight-card rounded-xl p-6 md:p-8 h-full group">
+                                <div className="relative z-10">
+                                    <div className="bg-obsidian-bg w-16 h-16 rounded-lg flex items-center justify-center mb-6 border border-obsidian-border group-hover:border-obsidian-accent transition-colors duration-300">{item.icon}</div>
+                                    <h3 className="text-xl md:text-2xl font-display font-bold mb-3 text-white group-hover:text-obsidian-accent transition-colors tracking-tight">{item.title}</h3>
+                                    <p className="text-sm md:text-base text-obsidian-text leading-relaxed group-hover:text-white transition-colors font-sans">{item.desc}</p>
+                                </div>
+                            </div>
+                        </Reveal>
+                    ))}
+                </div>
+            );
+        };
+
+        // 7. Work Experience (Static & Updated)
+        const WorkExperience = () => {
+            const experiences = [
+                { 
+                    role: "Associate Product Manager", 
+                    company: "Beyond Financial Score", 
+                    period: "Jun 2025 - Present", 
+                    type: "Full-time", 
+                    desc: [
+                        "Managed E2E lifecycle for fraud detection (TamperProof) and lead management (BounceProof) products, supporting acquisitions like L&T Finance and Bajaj Finserv.",
+                        "Launched multiple 0→1 B2B SaaS products, leading research, wireframing, and release planning.",
+                        "Designed wireframes for internal dashboards tracking user activity and revenue.",
+                        "Boosted global traffic by 60% via strategic positioning and feature rollouts.",
+                        "Implemented GA and Mixpanel funnels to track activation, conversion, and retention.",
+                        "Productized Trustiify, a government and digital footprint scoring model.",
+                        "Designed and coded a 150+ API demo site, cutting sales call time by 50%.",
+                        "Productized OCR models with tampering detection for bank statement verification."
+                    ]
+                },
+                { 
+                    role: "Founder’s Office Intern", 
+                    company: "Garsi Group", 
+                    period: "Dec 2024 - Mar 2025", 
+                    type: "Internship", 
+                    desc: [
+                        "Led international BD for Soya products across 4 key markets; secured 3 major deals.",
+                        "Developed a direct-export platform for manufacturers, boosting margins in the agriculture sector."
+                    ]
+                },
+                { 
+                    role: "Strategy Growth and Analysis Intern", 
+                    company: "Rise in", 
+                    period: "Jun 2024 - Jul 2024", 
+                    type: "Internship", 
+                    desc: [
+                        "Accelerated growth via workshops with 25+ universities; reduced hackathon project costs by 40%."
+                    ]
+                },
+                { 
+                    role: "Business Acquisition Intern", 
+                    company: "Ascendia Expansion Sol", 
+                    period: "Apr 2024 - May 2024", 
+                    type: "Internship", 
+                    desc: [
+                        "Generated 15% more leads for offshore engineering services; secured 2 UK contracts."
+                    ]
+                }
+            ];
+
+            return (
+                <div className="space-y-12">
+                    {experiences.map((exp, i) => (
+                        <Reveal key={i} delay={i * 150}>
+                            <div className="relative pl-6 md:pl-8 border-l border-obsidian-border hover:border-obsidian-accent transition-colors duration-500 group">
+                                <div className="absolute -left-[5px] top-2 w-2.5 h-2.5 rounded-full bg-obsidian-bg border border-obsidian-border group-hover:bg-obsidian-accent transition-colors duration-300"></div>
+                                <div className="p-6 rounded-xl bg-obsidian-card hover:bg-[#1C2128] transition-all duration-300 border border-transparent hover:border-obsidian-border">
+                                    <div className="flex flex-col md:flex-row justify-between md:items-start mb-4 gap-2">
+                                        <div>
+                                            <h3 className="text-xl md:text-2xl font-display font-bold text-white group-hover:text-obsidian-accent transition-colors leading-tight">{exp.role}</h3>
+                                            <div className="text-sm font-semibold text-obsidian-accent flex items-center gap-2 mt-1">
+                                                {exp.company}
+                                                <span className="w-1 h-1 bg-obsidian-neutral rounded-full"></span>
+                                                <span className="text-obsidian-neutral font-normal">{exp.type}</span>
+                                            </div>
+                                        </div>
+                                        <span className="text-xs font-mono text-obsidian-neutral border border-obsidian-border px-2 py-1 rounded bg-obsidian-bg whitespace-nowrap">{exp.period}</span>
+                                    </div>
+                                    <ul className="text-obsidian-text leading-relaxed text-sm list-disc pl-4 space-y-2 marker:text-obsidian-neutral group-hover:marker:text-obsidian-accent marker:transition-colors">
+                                        {exp.desc.map((point, j) => (
+                                            <li key={j}>{point}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            </div>
+                        </Reveal>
+                    ))}
+                </div>
+            );
+        };
+
+        // 8. Product List (Active Cards)
+        const ProductList = () => {
+            const products = [
+                { name: "Analytics Dashboard", tag: "B2B SaaS", desc: "Real-time data viz platform." },
+                { name: "Mobile Wallet", tag: "FinTech", desc: "P2P payments app with 1M+ users." },
+                { name: "Creator Studio", tag: "Media", desc: "Content management for influencers." },
+                { name: "AI Chatbot", tag: "GenAI", desc: "Customer support automation tool." },
+            ];
+            return (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    {products.map((p, i) => (
+                        <Reveal key={i} delay={i * 100}>
+                            <div className="active-product-card p-6 border border-obsidian-border rounded-xl bg-obsidian-card hover:bg-[#1C2128] transition-all duration-300 cursor-default group h-full">
+                                <div className="flex justify-between items-start mb-4">
+                                    <h4 className="font-display font-bold text-white text-lg group-hover:text-obsidian-accent transition-colors">{p.name}</h4>
+                                    <span className="text-[10px] uppercase tracking-wider text-obsidian-neutral border border-obsidian-border px-2 py-1 rounded bg-obsidian-bg">{p.tag}</span>
+                                </div>
+                                <p className="text-obsidian-text text-sm">{p.desc}</p>
+                            </div>
+                        </Reveal>
+                    ))}
+                </div>
+            );
+        };
+
+        // 9. NEW SKILLS & CERTIFICATIONS COMPONENT
+        const Skills = () => {
+            // New Technical Skills List
+            const technical = [
+                "HTML", "CSS", "JavaScript", "Power BI", "SQL", "Python", "Excel", "C++", "SolidWorks", "Financial Modelling"
+            ];
+            
+            // New Certifications List
+            const certifications = [
+                {
+                    title: "Research Analyst Certification",
+                    org: "National Institute of Securities Market (NISM-Series-XV)",
+                    validity: "Valid till April 26, 2027"
+                },
+                {
+                    title: "SaaS Product Management Bootcamp 2025",
+                    org: "Udemy",
+                    validity: "Issued 2025"
+                }
+            ];
+
+            return (
+                <div className="space-y-16">
+                    <div className="flex flex-col gap-12">
+                        {/* Technical Skills - The System Grid */}
+                        <Reveal>
+                            <h3 className="text-lg font-bold mb-8 flex items-center gap-2 text-white font-display uppercase tracking-wider">
+                                <Code2 className="w-5 h-5 text-obsidian-accent" /> Technical Skills
+                            </h3>
+                            <div className="tech-scan-container bg-obsidian-card border border-obsidian-border rounded-xl p-6 relative">
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                                    {technical.map((skill, i) => (
+                                        <div key={i} className="tech-chip aspect-[3/1] flex items-center justify-center bg-obsidian-bg border border-obsidian-border rounded text-xs md:text-sm text-obsidian-text font-mono text-center p-2 cursor-default hover:z-20">
+                                            {skill}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </Reveal>
+
+                        {/* Certifications - The Levitating Cards */}
+                        <Reveal delay={200}>
+                            <h3 className="text-lg font-bold mb-8 flex items-center gap-2 text-white font-display uppercase tracking-wider">
+                                <Award className="w-5 h-5 text-obsidian-accent" /> Certifications
+                            </h3>
+                            <div className="bg-obsidian-bg/30 border border-obsidian-border rounded-xl p-8 relative overflow-hidden flex flex-col gap-6">
+                                {certifications.map((cert, i) => {
+                                    // Assign random animations
+                                    const anim = i % 2 === 0 ? 'levitate-1' : 'levitate-2';
+                                    return (
+                                        <div key={i} className={`${anim} bg-obsidian-card/80 backdrop-blur-sm border border-obsidian-border rounded-lg p-4 shadow-lg cursor-default hover:border-obsidian-accent transition-colors duration-300`}>
+                                            <h4 className="text-white font-display font-bold text-base leading-tight mb-1">{cert.title}</h4>
+                                            <p className="text-obsidian-accent text-xs font-mono mb-1">{cert.org}</p>
+                                            <p className="text-obsidian-neutral text-[10px] uppercase tracking-wider">{cert.validity}</p>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </Reveal>
+                    </div>
+                </div>
+            );
+        };
+
+        // 10. Video Showcase Component
+        const VideoShowcase = () => {
+            const videos = [
+                { 
+                    title: "AI Voice Model (Sonic 3) by Cartesia", 
+                    link: "https://www.linkedin.com/feed/update/urn:li:activity:7390991143209099264/?originTrackingId=bJBFoDB6nG1jH3jWew6Vyg%3D%3D", 
+                    thumbnail: "https://placehold.co/600x400/161B22/00D4B0?text=AI+Voice+Model" 
+                },
+                { 
+                    title: "Tamperproof Product Launch", 
+                    link: "https://www.linkedin.com/feed/update/urn:li:activity:7399003252551315456/", 
+                    thumbnail: "Screenshot 2025-11-30 185031.jpg" // Local file reference
+                },
+                { 
+                    title: "Deepseek OCR model", 
+                    link: "https://www.linkedin.com/feed/update/urn:li:activity:7388439320019451904/?originTrackingId=1QTNRNXJkReipsgqsVANYg%3D%3D", 
+                    thumbnail: "https://placehold.co/600x400/161B22/00D4B0?text=Deepseek+OCR" 
+                },
+            ];
+
+            return (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {videos.map((vid, i) => (
+                        <Reveal key={i} delay={i * 100}>
+                            <a href={vid.link} target="_blank" rel="noopener noreferrer" className="block group relative overflow-hidden rounded-xl border border-obsidian-border bg-obsidian-card hover:border-obsidian-accent transition-all duration-300 transform hover:-translate-y-2">
+                                <div className="aspect-video relative overflow-hidden">
+                                    <img 
+                                        src={vid.thumbnail} 
+                                        alt={vid.title} 
+                                        onError={(e) => { e.target.src = "https://placehold.co/600x400/161B22/00D4B0?text=Video+Thumbnail"; }}
+                                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-80 group-hover:opacity-100" 
+                                    />
+                                    <div className="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-black/20 transition-colors duration-300">
+                                        <div className="w-12 h-12 rounded-full bg-obsidian-accent/90 text-obsidian-bg flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300 animate-pulse-glow">
+                                            <Play className="w-6 h-6 fill-current ml-1" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="p-6">
+                                    <h3 className="text-lg font-display font-bold text-white group-hover:text-obsidian-accent transition-colors leading-tight">
+                                        {vid.title}
+                                    </h3>
+                                </div>
+                            </a>
+                        </Reveal>
+                    ))}
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [isContactOpen, setIsContactOpen] = useState(false);
+            const tools = ["JIRA", "Figma", "Lovable", "Bolt", "Replit", "Miro", "Confluence", "Cursor", "JIRA", "Figma", "Lovable", "Bolt", "Replit", "Miro", "Confluence", "Cursor"].map((t, i) => <span key={i} className="text-xl md:text-2xl font-display font-black text-obsidian-neutral hover:text-obsidian-accent transition-colors tracking-tight uppercase">{t}</span>);
+
+            const HeroContent = () => (
+                <section className="min-h-screen flex flex-col justify-center px-6 md:px-12 pt-20 relative z-10 pointer-events-none">
+                    <div className="max-w-5xl mx-auto w-full group perspective-1000 pointer-events-auto">
+                        <div className="mb-8 flex items-center gap-3 overflow-hidden transition-transform duration-500 hover:translate-x-2 w-fit">
+                            <span className="w-2 h-2 bg-obsidian-accent rounded-sm animate-pulse shadow-[0_0_10px_#00D4B0]"></span>
+                            <span className="text-obsidian-accent text-xs font-mono font-semibold tracking-widest uppercase">Available for work</span>
+                        </div>
+                        <div className="mb-8">
+                            <SpotlightHeading text="BUILDING PRODUCTS" />
+                            <SpotlightHeading text="THAT USERS LOVE." className="mt-[-1rem] md:mt-[-2rem] text-obsidian-accent/90" />
+                        </div>
+                        <Reveal delay={800} className="max-w-xl text-base md:text-lg text-obsidian-text mb-12 leading-relaxed font-normal">
+                            Hi Myself Hardik. I love building products that make people’s lives easier. I enjoy taking something complex, breaking it down, and turning it into a simple, intuitive experience that actually works for users.
+                        </Reveal>
+                        <Reveal delay={1000} className="flex gap-6">
+                            <button className="beam-btn px-6 md:px-8 py-4 text-sm uppercase tracking-widest flex items-center gap-2 group border-obsidian-accent/50 shadow-[0_0_15px_rgba(0,212,176,0.3)]">View Projects <ArrowUpRight className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" /></button>
+                            <button className="px-6 md:px-8 py-4 text-obsidian-text hover:text-white transition-colors border-b border-transparent hover:border-obsidian-accent text-sm uppercase tracking-widest font-display font-bold">Read Manifesto</button>
+                        </Reveal>
+                    </div>
+                </section>
+            );
+
+            return (
+                <div className="min-h-screen relative bg-obsidian-bg text-obsidian-text selection:bg-obsidian-accent selection:text-obsidian-bg font-sans overflow-x-hidden">
+                    <div className="fixed inset-0 pointer-events-none z-0 tech-grid"></div>
+                    <nav className="fixed top-0 left-0 right-0 z-50 flex justify-between items-center px-6 py-6 md:px-12 backdrop-blur-md bg-obsidian-bg/80 border-b border-obsidian-border">
+                        <div className="text-2xl font-black tracking-tighter text-white hover:text-obsidian-accent transition-colors cursor-pointer font-display">Hardik.</div>
+                        <button 
+                            onClick={() => setIsContactOpen(true)}
+                            className="beam-btn px-6 py-2 text-xs font-bold uppercase tracking-widest transition-transform active:scale-95"
+                        >
+                            Let's Talk
+                        </button>
+                    </nav>
+                    <FluidGridHero><HeroContent /></FluidGridHero>
+                    <section className="py-16 border-y border-obsidian-border bg-obsidian-bg"><Marquee items={tools} speed="35s" /></section>
+                    <section className="py-24 md:py-32 px-6 md:px-12 relative z-10"><div className="max-w-6xl mx-auto"><Reveal className="mb-20"><h2 className="text-4xl md:text-6xl font-display font-black mb-6 text-white w-fit uppercase tracking-tight flex items-center gap-4">Expertise <div className="h-px bg-obsidian-border w-24 grow-line"></div></h2><p className="text-obsidian-text max-w-lg text-lg">Combining rigorous analysis with empathetic research to drive sustainable growth.</p></Reveal><FlashlightGrid /></div></section>
+                    
+                    {/* Main Content Split: Experience (Left) | Skills & Products (Right) */}
+                    <section className="py-24 md:py-32 px-6 md:px-12 border-y border-obsidian-border bg-obsidian-card">
+                         <div className="max-w-6xl mx-auto">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-start">
+                                <div>
+                                    <Reveal className="mb-12">
+                                        <h2 className="text-3xl font-display font-bold mb-6 flex items-center gap-4 text-white uppercase tracking-tight">
+                                            Work Experience 
+                                            <div className="h-px bg-obsidian-border flex-grow grow-line"></div>
+                                        </h2>
+                                    </Reveal>
+                                    <WorkExperience />
+                                </div>
+                                <div className="flex flex-col gap-20">
+                                    <Skills />
+                                    <div>
+                                        <Reveal className="mb-12">
+                                            <h2 className="text-3xl font-display font-bold mb-6 flex items-center gap-4 text-white uppercase tracking-tight">
+                                                Other Products 
+                                                <div className="h-px bg-obsidian-border flex-grow grow-line"></div>
+                                            </h2>
+                                        </Reveal>
+                                        <ProductList />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="py-24 md:py-32 px-6 md:px-12"><div className="max-w-6xl mx-auto"><Reveal className="mb-24 flex flex-col md:flex-row justify-between items-end"><div><h2 className="text-4xl md:text-6xl font-display font-black mb-4 text-white uppercase tracking-tight flex items-center gap-4">Selected Work <div className="h-px bg-obsidian-border w-24 grow-line"></div></h2><p className="text-obsidian-text">Deep dives into my most impactful work.</p></div></Reveal><div className="flex justify-center pb-20"><ProjectRotator /></div></div></section>
+                    
+                    {/* Featured Videos Section */}
+                    <section className="py-24 md:py-32 px-6 md:px-12 overflow-hidden bg-obsidian-card border-t border-obsidian-border">
+                        <div className="max-w-6xl mx-auto">
+                            <Reveal className="text-center mb-20">
+                                <h2 className="text-4xl font-display font-black mb-4 text-white uppercase tracking-tight flex items-center justify-center gap-4">Featured Demos <div className="h-px bg-obsidian-border w-24 grow-line"></div></h2>
+                                <p className="text-obsidian-text">A closer look at the products I've built.</p>
+                            </Reveal>
+                            <VideoShowcase />
+                        </div>
+                    </section>
+
+                    <footer className="py-16 px-6 border-t border-obsidian-border bg-obsidian-bg"><div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8"><div className="flex flex-col gap-2"><div className="text-2xl font-black text-white font-display tracking-tighter">Hardik</div><div className="text-obsidian-neutral text-sm font-mono">© 2024. Obsidian Edition.</div></div><div className="flex gap-4"><a href="#" className="p-4 rounded-lg bg-obsidian-bg border border-obsidian-border hover:bg-obsidian-card hover:scale-110 hover:text-obsidian-accent transition-all duration-300 group"><Linkedin className="w-5 h-5 opacity-70 group-hover:opacity-100" /></a><a href="#" className="p-4 rounded-lg bg-obsidian-bg border border-obsidian-border hover:bg-obsidian-card hover:scale-110 hover:text-orange-400 transition-all duration-300 group"><ProductHunt className="w-5 h-5 opacity-70 group-hover:opacity-100" /></a><a href="#" className="p-4 rounded-lg bg-obsidian-bg border border-obsidian-border hover:bg-obsidian-card hover:scale-110 hover:text-green-400 transition-all duration-300 group"><Mail className="w-5 h-5 opacity-70 group-hover:opacity-100" /></a></div></div></footer>
+                    
+                    <ContactModal isOpen={isContactOpen} onClose={() => setIsContactOpen(false)} />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
