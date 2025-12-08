@@ -18,21 +18,25 @@
     <!-- Tailwind Config for Obsidian Teal Theme -->
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
                         obsidian: {
-                            bg: '#0D1117',      // Obsidian
-                            card: '#161B22',    // Deep Graphite
-                            text: '#C9D1D9',    // Silver Mist
-                            accent: '#00D4B0',  // Electric Teal
-                            neutral: '#6B7280', // Gray Neutral
-                            border: 'rgba(107, 114, 128, 0.3)' // Neutral with opacity
+                            bg: 'var(--bg-primary)',
+                            card: 'var(--bg-card)',
+                            text: 'var(--text-primary)',
+                            accent: 'var(--accent-color)',
+                            neutral: 'var(--text-secondary)',
+                            border: 'var(--border-color)'
                         }
                     },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
                         display: ['Clash Display', 'sans-serif'], 
+                    },
+                    screens: {
+                        'xs': '375px', // Added XS breakpoint for smaller phones
                     },
                     animation: {
                         'spin-slow': 'spin 8s linear infinite',
@@ -44,6 +48,9 @@
                         'pulse-glow': 'pulse-glow 3s infinite',
                         'border-wave': 'border-wave 4s ease infinite',
                         'grow-width': 'grow-width 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+                        'nebula-move': 'nebula-move 20s ease-in-out infinite alternate',
+                        'particle-float': 'particle-float 25s infinite linear',
+                        'text-shimmer': 'text-shimmer 4s linear infinite',
                     },
                     keyframes: {
                         scroll: {
@@ -59,8 +66,8 @@
                             '100%': { backgroundPosition: '-200% 0' }
                         },
                         'pulse-glow': {
-                            '0%, 100%': { boxShadow: '0 0 5px rgba(0, 212, 176, 0.1)', borderColor: 'rgba(107, 114, 128, 0.3)' },
-                            '50%': { boxShadow: '0 0 15px rgba(0, 212, 176, 0.3)', borderColor: 'rgba(0, 212, 176, 0.5)' },
+                            '0%, 100%': { boxShadow: '0 0 5px rgba(0, 212, 176, 0.1)', borderColor: 'var(--border-color)' },
+                            '50%': { boxShadow: '0 0 15px rgba(0, 212, 176, 0.3)', borderColor: 'var(--accent-color)' },
                         },
                         'border-wave': {
                             '0%': { backgroundPosition: '0% 50%' },
@@ -70,6 +77,20 @@
                         'grow-width': {
                             'from': { width: '0' },
                             'to': { width: '100%' },
+                        },
+                        'nebula-move': {
+                            '0%': { transform: 'translate(0, 0) scale(1)' },
+                            '100%': { transform: 'translate(-20px, 20px) scale(1.1)' },
+                        },
+                        'particle-float': {
+                            '0%': { transform: 'translateY(100vh) scale(0.5)', opacity: '0' },
+                            '10%': { opacity: '0.6' },
+                            '90%': { opacity: '0.6' },
+                            '100%': { transform: 'translateY(-10vh) scale(1.2)', opacity: '0' },
+                        },
+                        'text-shimmer': {
+                            '0%': { backgroundPosition: '-100% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
                         }
                     }
                 }
@@ -82,81 +103,162 @@
         @import url('https://api.fontshare.com/v2/css?f[]=clash-display@700,600,500,400&display=swap');
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
 
+        /* THEME VARIABLES */
+        :root {
+            /* Default to Dark Mode (Obsidian) */
+            --bg-primary: #0D1117;
+            --bg-card: #161B22;
+            --text-primary: #C9D1D9;
+            --text-secondary: #6B7280;
+            --accent-color: #00D4B0;
+            --border-color: rgba(107, 114, 128, 0.3);
+            --shimmer-color: rgba(255,255,255,0.1);
+            --nebula-opacity: 0.6;
+            --particle-color: rgba(0, 212, 176, 0.6);
+            --grid-color: rgba(107, 114, 128, 0.03);
+        }
+
+        /* Light Mode Overrides */
+        [data-theme='light'] {
+            --bg-primary: #F9FAFB;
+            --bg-card: #FFFFFF;
+            --text-primary: #111827;
+            --text-secondary: #4B5563;
+            --accent-color: #00B596; /* Slightly darker teal for contrast on white */
+            --border-color: rgba(229, 231, 235, 1); /* Gray-200 */
+            --shimmer-color: rgba(0,0,0,0.05);
+            --nebula-opacity: 0.4;
+            --particle-color: rgba(0, 181, 150, 0.4);
+            --grid-color: rgba(17, 24, 39, 0.03);
+        }
+
         body {
-            background-color: #0D1117;
-            color: #C9D1D9;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
             font-family: 'Inter', sans-serif;
             overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
         }
+
+        /* CSS Keyframes */
+        @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes scan { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+        @keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 5px rgba(0, 212, 176, 0.1); border-color: var(--border-color); } 50% { box-shadow: 0 0 15px rgba(0, 212, 176, 0.3); border-color: var(--accent-color); } }
+        @keyframes border-wave { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes grow-width { from { width: 0; } to { width: 100%; } }
+        @keyframes nebula-move { 0% { transform: translate(0, 0) scale(1); opacity: 0.4; } 100% { transform: translate(-20px, 20px) scale(1.1); opacity: 0.6; } }
+        @keyframes particle-float { 0% { transform: translateY(100vh) scale(0.5); opacity: 0; } 10% { opacity: 0.6; } 90% { opacity: 0.6; } 100% { transform: translateY(-10vh) scale(1.2); opacity: 0; } }
+        @keyframes text-shimmer { 0% { background-position: -100% 0; } 100% { background-position: 200% 0; } }
 
         /* Scrollbar */
         ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #0D1117; }
-        ::-webkit-scrollbar-thumb { background: #161B22; border: 1px solid #6B7280; border-radius: 4px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--bg-card); border: 1px solid var(--text-secondary); border-radius: 4px; }
 
         /* General Animations */
-        .reveal-node { opacity: 0; filter: blur(10px); transform: translateY(30px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
-        .reveal-node.visible { opacity: 1; filter: blur(0); transform: translateY(0); }
+        .reveal-node { opacity: 0; filter: blur(10px); transform: translateY(30px) scale(0.95); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-node.visible { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); }
 
         /* Beam Button */
-        .beam-btn { position: relative; background: rgba(13, 17, 23, 0.9); overflow: hidden; border-radius: 4px; z-index: 0; border: 1px solid #6B7280; color: #00D4B0; font-family: 'Clash Display', sans-serif; font-weight: 600; letter-spacing: 0.05em; }
-        .beam-btn::before { content: ''; position: absolute; top: 50%; left: 50%; width: 150%; height: 150%; background: conic-gradient(transparent, transparent, #00D4B0, transparent, transparent); transform: translate(-50%, -50%); animation: spin 4s linear infinite; opacity: 0; transition: opacity 0.3s; z-index: -2; }
+        .beam-btn { position: relative; background: var(--bg-card); overflow: hidden; border-radius: 4px; z-index: 0; border: 1px solid var(--text-secondary); color: var(--accent-color); font-family: 'Clash Display', sans-serif; font-weight: 600; letter-spacing: 0.05em; }
+        .beam-btn::before { content: ''; position: absolute; top: 50%; left: 50%; width: 150%; height: 150%; background: conic-gradient(transparent, transparent, var(--accent-color), transparent, transparent); transform: translate(-50%, -50%); animation: spin 4s linear infinite; opacity: 0; transition: opacity 0.3s; z-index: -2; }
         .beam-btn:hover::before { opacity: 1; }
 
         /* Flashlight */
-        .flashlight-card { background-color: #161B22; border: 1px solid rgba(107, 114, 128, 0.2); position: relative; overflow: hidden; transition: transform 0.3s ease, background-color 0.3s ease; }
+        .flashlight-card { background-color: var(--bg-card); border: 1px solid var(--border-color); position: relative; overflow: hidden; transition: transform 0.3s ease, background-color 0.3s ease; }
         .flashlight-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(600px circle at var(--mouse-x, 0) var(--mouse-y, 0), rgba(0, 212, 176, 0.05), transparent 40%); opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 2; }
         .flashlight-card:hover::before { opacity: 1; }
         .flashlight-card::after { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(400px circle at var(--mouse-x, 0) var(--mouse-y, 0), rgba(0, 212, 176, 0.3), transparent 40%); z-index: 1; opacity: 0; transition: opacity 0.3s; pointer-events: none; -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; padding: 1px; }
         .flashlight-card:hover::after { opacity: 1; }
 
         /* Marquee */
-        .marquee-mask { mask-image: linear-gradient(to right, transparent, #0D1117 10%, #0D1117 90%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #0D1117 10%, #0D1117 90%, transparent); }
+        .marquee-mask { mask-image: linear-gradient(to right, transparent, var(--bg-primary) 10%, var(--bg-primary) 90%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, var(--bg-primary) 10%, var(--bg-primary) 90%, transparent); }
+        .animate-scroll { animation: scroll 40s linear infinite; }
 
         /* Backgrounds */
-        .tech-grid { background-size: 40px 40px; background-image: linear-gradient(to right, rgba(107, 114, 128, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(107, 114, 128, 0.03) 1px, transparent 1px); opacity: 0.5; mask-image: radial-gradient(circle at center, black 40%, transparent 90%); }
+        .tech-grid { 
+            background-size: 40px 40px; 
+            background-image: linear-gradient(to right, var(--grid-color) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px); 
+            opacity: 0.5; 
+            mask-image: radial-gradient(circle at center, black 40%, transparent 90%); 
+            pointer-events: none;
+        }
         #fluid-grid-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.6; }
 
-        /* Spotlight Text */
-        .spotlight-text { color: #1F2937; background-image: radial-gradient(350px circle at var(--x) var(--y), #FFFFFF 0%, #00D4B0 30%, rgba(31, 41, 55, 1) 100%); background-size: auto; background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; transition: opacity 0.2s ease; }
+        /* Masked Text Animation */
+        .masked-text { 
+            color: var(--shimmer-color); 
+            background: linear-gradient(to right, var(--text-secondary) 20%, var(--text-primary) 40%, var(--accent-color) 50%, var(--text-primary) 60%, var(--text-secondary) 80%);
+            background-size: 200% auto;
+            background-clip: text; 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            animation: text-shimmer 5s linear infinite;
+        }
 
         /* SCANNER ANIMATION FOR TECH GRID */
         .tech-scan-container { position: relative; overflow: hidden; }
         .tech-scan-container::after { content: ''; position: absolute; top: 0; left: -100%; width: 200%; height: 100%; background: linear-gradient(90deg, transparent 0%, rgba(0, 212, 176, 0.0) 45%, rgba(0, 212, 176, 0.2) 50%, rgba(0, 212, 176, 0.0) 55%, transparent 100%); transform: skewX(-20deg); animation: scan 4s linear infinite; pointer-events: none; z-index: 10; }
 
         .tech-chip { transition: all 0.3s ease; }
-        .tech-chip:hover { background: rgba(0, 212, 176, 0.15); border-color: #00D4B0; box-shadow: 0 0 15px rgba(0, 212, 176, 0.3); transform: translateY(-2px); color: white; }
+        .tech-chip:hover { background: rgba(0, 212, 176, 0.15); border-color: var(--accent-color); box-shadow: 0 0 15px rgba(0, 212, 176, 0.3); transform: translateY(-2px); color: var(--text-primary); }
 
-        /* LEVITATION ANIMATION FOR DOMAIN */
+        /* LEVITATION ANIMATION */
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-float-delayed { animation: float 7s ease-in-out infinite 1s; }
+        .animate-float-fast { animation: float 5s ease-in-out infinite 0.5s; }
+        
         .levitate-1 { animation: float 6s ease-in-out infinite; }
-        .levitate-2 { animation: float-delayed 7s ease-in-out infinite; }
-        .levitate-3 { animation: float-fast 5s ease-in-out infinite; }
+        .levitate-2 { animation: float 7s ease-in-out infinite 1s; }
+        .levitate-3 { animation: float 5s ease-in-out infinite 0.5s; }
 
-        /* ACTIVE CARD ANIMATION (Continuous Wave) */
-        .active-product-card {
-            position: relative;
-            background: #161B22;
-            overflow: hidden;
-        }
-        /* Animated Border Effect */
+        /* ACTIVE CARD ANIMATION */
+        .active-product-card { position: relative; background: var(--bg-card); overflow: hidden; }
         .active-product-card::before {
             content: '';
             position: absolute;
             inset: 0;
             padding: 1px;
             border-radius: 0.75rem; 
-            background: linear-gradient(90deg, rgba(107, 114, 128, 0.3), rgba(0, 212, 176, 0.5), rgba(107, 114, 128, 0.3));
+            background: linear-gradient(90deg, var(--border-color), var(--accent-color), var(--border-color));
             background-size: 200% 100%;
-            animation: border-wave 3s linear infinite;
+            animation: border-wave 4s linear infinite;
             -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
             -webkit-mask-composite: xor;
             mask-composite: exclude;
             pointer-events: none;
         }
+        .animate-pulse-glow { animation: pulse-glow 3s infinite; }
 
         /* Line Growth Animation */
-        .reveal-node.visible .grow-line {
-            animation: grow-width 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        .reveal-node.visible .grow-line { animation: grow-width 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        /* Global Nebula Background */
+        .nebula-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -2;
+            background: radial-gradient(circle at 20% 50%, rgba(0, 212, 176, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(0, 212, 176, 0.05) 0%, transparent 50%);
+            animation: nebula-move 20s ease-in-out infinite alternate;
+            opacity: var(--nebula-opacity);
+            transition: opacity 0.3s ease;
+        }
+
+        /* New Particle CSS */
+        .bg-particle {
+            position: absolute;
+            background: radial-gradient(circle, var(--particle-color) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            will-change: transform, opacity;
+            animation: particle-float 25s infinite linear;
         }
     </style>
 </head>
@@ -174,10 +276,52 @@
         const ArrowLeft = ({ className }) => (<Icon className={className}><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></Icon>);
         const ArrowRight = ({ className }) => (<Icon className={className}><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></Icon>);
         const ArrowUpRight = ({ className }) => (<Icon className={className}><path d="M7 7h10v10"/><path d="M7 17 17 7"/></Icon>);
-        const Target = ({ className }) => (<Icon className={className}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></Icon>);
-        const Users = ({ className }) => (<Icon className={className}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></Icon>);
-        const BarChart3 = ({ className }) => (<Icon className={className}><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></Icon>);
-        const Rocket = ({ className }) => (<Icon className={className}><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></Icon>);
+        
+        // Updated Premium Icons
+        const Target = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <circle cx="12" cy="12" r="10" opacity="0.2"/>
+                <circle cx="12" cy="12" r="6"/>
+                <circle cx="12" cy="12" r="2" fill="currentColor" fillOpacity="0.5"/>
+                <path d="M12 2v3"/>
+                <path d="M12 19v3"/>
+                <path d="M2 12h3"/>
+                <path d="M19 12h3"/>
+            </svg>
+        );
+        const Users = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" opacity="0.6"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" opacity="0.6"/>
+                <circle cx="19" cy="5" r="1" fill="currentColor"/>
+                <path d="M13 7l3-2" opacity="0.4"/>
+            </svg>
+        );
+        const BarChart3 = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M3 21v-18"/>
+                <path d="M3 21h18"/>
+                <path d="M7 16v-4" opacity="0.7"/>
+                <path d="M12 16v-8" opacity="0.8"/>
+                <path d="M17 16v-6"/>
+                <path d="M7 10l5-4 5 6" strokeDasharray="2 2" opacity="0.5"/>
+                <circle cx="7" cy="12" r="1" fill="currentColor"/>
+                <circle cx="12" cy="8" r="1" fill="currentColor"/>
+                <circle cx="17" cy="10" r="1" fill="currentColor"/>
+            </svg>
+        );
+        const Rocket = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
+                <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
+                <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" opacity="0.5"/>
+                <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" opacity="0.5"/>
+                <path d="M3 21l2-2" opacity="0.3"/>
+            </svg>
+        );
+
         const Mail = ({ className }) => (<Icon className={className}><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></Icon>);
         const Linkedin = ({ className }) => (<Icon className={className}><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></Icon>);
         const ProductHunt = ({ className }) => (<Icon className={className}><circle cx="12" cy="12" r="10"/><path d="M10 8h4a2 2 0 0 1 0 4h-4v5"/></Icon>);
@@ -188,8 +332,38 @@
         const X = ({ className }) => (<Icon className={className}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></Icon>);
         const Phone = ({ className }) => (<Icon className={className}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></Icon>);
         const Check = ({ className }) => (<Icon className={className}><polyline points="20 6 9 17 4 12"></polyline></Icon>);
+        const Moon = ({ className }) => (<Icon className={className}><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></Icon>);
+        const Sun = ({ className }) => (<Icon className={className}><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></Icon>);
 
         // --- COMPONENTS ---
+
+        // New Component: Background Particles
+        const BackgroundParticles = () => {
+            const particles = useRef([...Array(35)].map(() => ({
+                left: `${Math.random() * 100}%`,
+                size: `${Math.random() * 4 + 2}px`,
+                delay: `-${Math.random() * 25}s`, 
+                duration: `${Math.random() * 15 + 20}s`
+            }))).current;
+
+            return (
+                <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+                    {particles.map((p, i) => (
+                        <div
+                            key={i}
+                            className="bg-particle"
+                            style={{
+                                left: p.left,
+                                width: p.size,
+                                height: p.size,
+                                animationDelay: p.delay,
+                                animationDuration: p.duration,
+                            }}
+                        ></div>
+                    ))}
+                </div>
+            );
+        };
 
         // 1. Fluid Grid Hero
         const FluidGridHero = ({ children }) => {
@@ -232,9 +406,14 @@
                             const angle = Math.atan2(dy, dx);
                             p.vx -= Math.cos(angle) * force * 1.5;
                             p.vy -= Math.sin(angle) * force * 1.5;
-                            p.color = `rgba(0, 212, 176, ${force})`; 
+                            
+                            // Use computed styles for colors to adapt to theme
+                            const accentColor = getComputedStyle(document.body).getPropertyValue('--accent-color').trim();
+                            p.color = `rgba(0, 212, 176, ${force})`; // Keeping dynamic logic simple, but could parse hex
                         } else {
-                            p.color = 'rgba(107, 114, 128, 0.4)';
+                             // Use grid color variable logic visually (hardcoded for canvas performance, but matches theme intent)
+                             const isDark = document.body.getAttribute('data-theme') !== 'light';
+                            p.color = isDark ? 'rgba(107, 114, 128, 0.4)' : 'rgba(17, 24, 39, 0.15)';
                         }
                         const ox = p.originX - p.x;
                         const oy = p.originY - p.y;
@@ -260,10 +439,18 @@
                 window.addEventListener('resize', resize);
                 containerRef.current.addEventListener('mousemove', handleMouseMove);
                 containerRef.current.addEventListener('mouseleave', handleMouseLeave);
+                
+                // Observer to detect theme changes and redraw
+                const observer = new MutationObserver(() => {
+                    // Trigger update logic if needed, mainly just handled inside update loop checking attributes
+                });
+                observer.observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
+
                 resize();
                 update();
                 return () => {
                     window.removeEventListener('resize', resize);
+                    observer.disconnect();
                     if(containerRef.current) {
                         containerRef.current.removeEventListener('mousemove', handleMouseMove);
                         containerRef.current.removeEventListener('mouseleave', handleMouseLeave);
@@ -271,21 +458,14 @@
                     cancelAnimationFrame(animationFrameId);
                 };
             }, []);
-            return (<div ref={containerRef} className="hero-container relative min-h-screen overflow-hidden bg-obsidian-bg"><canvas ref={canvasRef} id="fluid-grid-canvas"></canvas>{children}</div>);
+            return (<div ref={containerRef} className="hero-container relative min-h-screen overflow-hidden bg-transparent"><canvas ref={canvasRef} id="fluid-grid-canvas"></canvas>{children}</div>);
         };
 
-        // 2. Spotlight Heading
-        const SpotlightHeading = ({ text, className = "" }) => {
-            const containerRef = useRef(null);
-            const handleMouseMove = (e) => {
-                if (!containerRef.current) return;
-                const rect = containerRef.current.getBoundingClientRect();
-                containerRef.current.style.setProperty('--x', `${e.clientX - rect.left}px`);
-                containerRef.current.style.setProperty('--y', `${e.clientY - rect.top}px`);
-            };
+        // 2. Masked Heading
+        const MaskedHeading = ({ text, className = "" }) => {
             return (
-                <div ref={containerRef} className={`spotlight-wrapper inline-block ${className}`} onMouseMove={handleMouseMove}>
-                    <h1 className="text-5xl md:text-8xl font-display font-bold tracking-tight mb-8 leading-[0.9] uppercase spotlight-text cursor-default select-none">{text}</h1>
+                <div className={`inline-block ${className}`}>
+                    <h1 className="text-4xl sm:text-5xl md:text-8xl font-display font-bold tracking-tight mb-8 leading-[0.9] uppercase masked-text cursor-default select-none">{text}</h1>
                 </div>
             );
         };
@@ -318,10 +498,6 @@
             const [isSubmitted, setIsSubmitted] = useState(false);
 
             if (!isOpen) return null;
-
-            // Reset state when modal opens/closes if needed, 
-            // but for simple UX we keep state until explicit close or refresh.
-            // A useEffect could reset isSubmitted on isOpen change if desired.
 
             const validateEmail = (email) => {
                 // Standard regex for email validation
@@ -374,47 +550,47 @@
                         className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300"
                         onClick={handleClose}
                     ></div>
-                    <div className="relative w-full max-w-lg bg-obsidian-card border border-obsidian-border rounded-2xl p-8 shadow-2xl transform transition-all duration-300 scale-100 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+                    <div className="relative w-full max-w-[95%] sm:max-w-lg bg-obsidian-card border border-obsidian-border rounded-2xl p-6 sm:p-8 shadow-2xl transform transition-all duration-300 scale-100 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
                         <button 
                             onClick={handleClose}
-                            className="absolute top-4 right-4 text-obsidian-neutral hover:text-white transition-colors z-10"
+                            className="absolute top-4 right-4 text-obsidian-neutral hover:text-obsidian-text transition-colors z-10"
                         >
                             <X className="w-6 h-6" />
                         </button>
                         
                         {!isSubmitted ? (
                             <>
-                                <h2 className="text-3xl font-display font-bold text-white mb-2">Let's Connect</h2>
-                                <p className="text-obsidian-text mb-8">Have a product challenge or just want to chat? Reach out directly.</p>
+                                <h2 className="text-2xl sm:text-3xl font-display font-bold text-obsidian-text mb-2">Let's Connect</h2>
+                                <p className="text-obsidian-neutral mb-6 sm:mb-8 text-sm sm:text-base">Have a product challenge or just want to chat? Reach out directly.</p>
                                 
-                                <div className="space-y-4 mb-8">
-                                    <a href="tel:+918810567988" className="flex items-center gap-4 p-4 rounded-xl bg-obsidian-bg/50 border border-obsidian-border hover:border-obsidian-accent group transition-all duration-300">
-                                        <div className="w-10 h-10 rounded-full bg-obsidian-accent/10 flex items-center justify-center text-obsidian-accent group-hover:scale-110 transition-transform">
-                                            <Phone className="w-5 h-5" />
+                                <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-8">
+                                    <a href="tel:+918810567988" className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl bg-obsidian-bg/50 border border-obsidian-border hover:border-obsidian-accent group transition-all duration-300">
+                                        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-obsidian-accent/10 flex items-center justify-center text-obsidian-accent group-hover:scale-110 transition-transform shrink-0">
+                                            <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
                                         </div>
                                         <div>
                                             <p className="text-xs text-obsidian-neutral uppercase tracking-wider font-bold mb-0.5">Mobile / WhatsApp</p>
-                                            <p className="text-white font-mono text-sm">+91-8810567988</p>
+                                            <p className="text-obsidian-text font-mono text-xs sm:text-sm break-all">+91-8810567988</p>
                                         </div>
                                     </a>
                                     
-                                    <a href="mailto:hardikrastogi37@gmail.com" className="flex items-center gap-4 p-4 rounded-xl bg-obsidian-bg/50 border border-obsidian-border hover:border-obsidian-accent group transition-all duration-300">
-                                        <div className="w-10 h-10 rounded-full bg-obsidian-accent/10 flex items-center justify-center text-obsidian-accent group-hover:scale-110 transition-transform">
-                                            <Mail className="w-5 h-5" />
+                                    <a href="mailto:hardikrastogi37@gmail.com" className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl bg-obsidian-bg/50 border border-obsidian-border hover:border-obsidian-accent group transition-all duration-300">
+                                        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-obsidian-accent/10 flex items-center justify-center text-obsidian-accent group-hover:scale-110 transition-transform shrink-0">
+                                            <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
                                         </div>
                                         <div>
                                             <p className="text-xs text-obsidian-neutral uppercase tracking-wider font-bold mb-0.5">Email Address</p>
-                                            <p className="text-white font-mono text-sm">hardikrastogi37@gmail.com</p>
+                                            <p className="text-obsidian-text font-mono text-xs sm:text-sm break-all">hardikrastogi37@gmail.com</p>
                                         </div>
                                     </a>
 
-                                    <a href="https://www.linkedin.com/in/hardik-212372248/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 p-4 rounded-xl bg-obsidian-bg/50 border border-obsidian-border hover:border-obsidian-accent group transition-all duration-300">
-                                        <div className="w-10 h-10 rounded-full bg-obsidian-accent/10 flex items-center justify-center text-obsidian-accent group-hover:scale-110 transition-transform">
-                                            <Linkedin className="w-5 h-5" />
+                                    <a href="https://www.linkedin.com/in/hardik-212372248/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl bg-obsidian-bg/50 border border-obsidian-border hover:border-obsidian-accent group transition-all duration-300">
+                                        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-obsidian-accent/10 flex items-center justify-center text-obsidian-accent group-hover:scale-110 transition-transform shrink-0">
+                                            <Linkedin className="w-4 h-4 sm:w-5 sm:h-5" />
                                         </div>
                                         <div>
                                             <p className="text-xs text-obsidian-neutral uppercase tracking-wider font-bold mb-0.5">LinkedIn</p>
-                                            <p className="text-white font-mono text-sm">hardik-212372248</p>
+                                            <p className="text-obsidian-text font-mono text-xs sm:text-sm break-all">hardik-212372248</p>
                                         </div>
                                     </a>
                                 </div>
@@ -429,7 +605,7 @@
                                 </div>
 
                                 <form className="space-y-4" onSubmit={handleSubmit}>
-                                    <div className="grid grid-cols-2 gap-4">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div>
                                             <label className="block text-xs font-bold text-obsidian-neutral uppercase tracking-wider mb-1">Name</label>
                                             <input 
@@ -437,7 +613,7 @@
                                                 name="name"
                                                 value={formData.name}
                                                 onChange={handleChange}
-                                                className={`w-full bg-obsidian-bg border ${errors.name ? 'border-red-500' : 'border-obsidian-border'} rounded-lg px-4 py-3 text-white focus:border-obsidian-accent focus:outline-none transition-colors text-sm font-sans placeholder-obsidian-neutral/50`}
+                                                className={`w-full bg-obsidian-bg border ${errors.name ? 'border-red-500' : 'border-obsidian-border'} rounded-lg px-4 py-3 text-obsidian-text focus:border-obsidian-accent focus:outline-none transition-colors text-sm font-sans placeholder-obsidian-neutral/50`}
                                                 placeholder="Your Name"
                                             />
                                             {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
@@ -449,7 +625,7 @@
                                                 name="email"
                                                 value={formData.email}
                                                 onChange={handleChange}
-                                                className={`w-full bg-obsidian-bg border ${errors.email ? 'border-red-500' : 'border-obsidian-border'} rounded-lg px-4 py-3 text-white focus:border-obsidian-accent focus:outline-none transition-colors text-sm font-sans placeholder-obsidian-neutral/50`}
+                                                className={`w-full bg-obsidian-bg border ${errors.email ? 'border-red-500' : 'border-obsidian-border'} rounded-lg px-4 py-3 text-obsidian-text focus:border-obsidian-accent focus:outline-none transition-colors text-sm font-sans placeholder-obsidian-neutral/50`}
                                                 placeholder="you@email.com"
                                             />
                                             {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
@@ -464,7 +640,7 @@
                                             value={formData.message}
                                             onChange={handleChange}
                                             rows="3"
-                                            className="w-full bg-obsidian-bg border border-obsidian-border rounded-lg px-4 py-3 text-white focus:border-obsidian-accent focus:outline-none transition-colors text-sm font-sans placeholder-obsidian-neutral/50"
+                                            className="w-full bg-obsidian-bg border border-obsidian-border rounded-lg px-4 py-3 text-obsidian-text focus:border-obsidian-accent focus:outline-none transition-colors text-sm font-sans placeholder-obsidian-neutral/50"
                                             placeholder="Tell me about your project..."
                                         ></textarea>
                                     </div>
@@ -479,8 +655,8 @@
                                 <div className="w-20 h-20 rounded-full bg-obsidian-accent/10 flex items-center justify-center text-obsidian-accent mb-6 shadow-[0_0_30px_rgba(0,212,176,0.3)]">
                                     <Check className="w-10 h-10" />
                                 </div>
-                                <h3 className="text-2xl font-display font-bold text-white mb-3">Message Sent!</h3>
-                                <p className="text-obsidian-text max-w-xs leading-relaxed">
+                                <h3 className="text-2xl font-display font-bold text-obsidian-text mb-3">Message Sent!</h3>
+                                <p className="text-obsidian-neutral max-w-xs leading-relaxed">
                                     Thank you for reaching out, I will get back to you as soon as possible.
                                 </p>
                                 <button 
@@ -499,47 +675,68 @@
         // 6. Card Rotator
         const ProjectRotator = () => {
             const [active, setActive] = useState(0);
+            const [bgIndex, setBgIndex] = useState(0);
+            
             const projects = [
-                { title: "FinTech Dashboard", category: "Product Strategy", desc: "Led the 0-1 launch of a B2B analytics platform. Improved retention by 40%.", metrics: ["$2M ARR", "40% Retention", "5k+ Users"] },
-                { title: "HealthStream App", category: "Mobile Growth", desc: "Revamped onboarding flow increasing conversion rate from 12% to 28%.", metrics: ["28% Conversion", "4.8 App Rating", "150k MAU"] },
-                { title: "Enterprise AI Suite", category: "SaaS Enterprise", desc: "Managed integration of LLM features into existing workflow tools.", metrics: ["10 Enterprise Deals", "30% Efficiency", "AI Integration"] }
+                { 
+                    title: "TamperProof Dashboard", 
+                    category: "Fraud Detection", 
+                    desc: "An advanced fraud detection platform that helps financial institutions verify documents instantly, preventing forgery and ensuring secure lending decisions.", 
+                    metrics: ["High Accuracy", "Instant Checks", "Bank Grade Security"],
+                    images: ["image_9d5803.png", "image_fefe12.png"],
+                    link: "https://tamperproof.co"
+                }
             ];
-            const next = () => setActive((prev) => (prev + 1) % projects.length);
-            const prev = () => setActive((prev) => (prev - 1 + projects.length) % projects.length);
+            
+            // Only one project now
+            const project = projects[0];
+
+            // Background rotation effect
+            useEffect(() => {
+                const interval = setInterval(() => {
+                    setBgIndex((prev) => (prev + 1) % project.images.length);
+                }, 4000); // Switch image every 4 seconds
+                return () => clearInterval(interval);
+            }, [project.images.length]);
+
             return (
-                <div className="relative w-full max-w-lg md:max-w-4xl mx-auto h-[550px] md:h-[450px]">
+                <div className="relative w-full max-w-lg md:max-w-4xl mx-auto h-[650px] md:h-[450px]"> {/* Increased mobile height */}
                     <div className="relative w-full h-full perspective-1000">
-                        {projects.map((project, idx) => {
-                            const isActive = idx === active;
-                            let style = "opacity-0 scale-90 translate-y-8 z-0 pointer-events-none";
-                            if (isActive) style = "opacity-100 scale-100 translate-y-0 z-20";
-                            else if (idx === (active + 1) % projects.length) style = "opacity-0 scale-95 md:translate-x-12 translate-y-4 md:translate-y-0 rotate-3 z-10";
-                            return (
-                                <div key={idx} className={`absolute inset-0 transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] ${style}`}>
-                                    <div className="w-full h-full bg-obsidian-card border border-obsidian-border rounded-xl p-6 md:p-12 flex flex-col justify-between shadow-[0_0_50px_rgba(0,0,0,0.5)] relative overflow-hidden group">
-                                        <div className="absolute top-0 right-0 w-64 h-64 bg-obsidian-accent/5 blur-[80px] rounded-full pointer-events-none group-hover:bg-obsidian-accent/10 transition-colors duration-500"></div>
-                                        <div>
-                                            <div className="inline-block px-3 py-1 mb-4 text-xs font-bold tracking-wider text-obsidian-accent uppercase border border-obsidian-border rounded-md font-sans bg-obsidian-accent/5">{project.category}</div>
-                                            <h3 className="text-3xl md:text-5xl font-display font-black mb-6 text-white leading-tight uppercase tracking-wide">{project.title}</h3>
-                                            <p className="text-base md:text-lg text-obsidian-text max-w-lg mb-8 font-light">{project.desc}</p>
-                                        </div>
-                                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 border-t border-obsidian-border pt-8">
-                                            {project.metrics.map((m, i) => <div key={i}><div className="text-white font-display font-bold text-lg md:text-xl">{m.split(' ')[0]}</div><div className="text-obsidian-neutral text-[10px] md:text-xs uppercase tracking-wide font-sans mt-1">{m.split(' ').slice(1).join(' ')}</div></div>)}
-                                        </div>
-                                    </div>
+                         <div className="absolute inset-0 transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] opacity-100 scale-100 translate-y-0 z-20">
+                            <a href={project.link} target="_blank" rel="noopener noreferrer" className="block w-full h-full bg-obsidian-card border border-obsidian-border rounded-xl p-6 md:p-12 flex flex-col justify-between shadow-[0_0_50px_rgba(0,0,0,0.5)] relative overflow-hidden group hover:border-obsidian-accent transition-colors cursor-pointer">
+                                
+                                {/* Background Images Slideshow */}
+                                <div className="absolute inset-0 opacity-25 transition-opacity duration-1000">
+                                    {project.images.map((img, index) => (
+                                        <img 
+                                            key={index}
+                                            src={img} 
+                                            alt="TamperProof" 
+                                            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${index === bgIndex ? 'opacity-100' : 'opacity-0'}`}
+                                            onError={(e) => e.target.style.display='none'} 
+                                        />
+                                    ))}
+                                    <div className="absolute inset-0 bg-gradient-to-b from-obsidian-card/80 via-obsidian-card/60 to-obsidian-card"></div>
                                 </div>
-                            );
-                        })}
-                    </div>
-                    <div className="absolute -bottom-16 md:-bottom-20 right-0 flex gap-4">
-                        <button onClick={prev} className="p-4 rounded-lg border border-obsidian-border bg-obsidian-bg hover:bg-obsidian-card transition-colors group text-obsidian-neutral hover:text-obsidian-accent"><ArrowLeft className="w-6 h-6" /></button>
-                        <button onClick={next} className="p-4 rounded-lg border border-obsidian-border bg-obsidian-bg hover:bg-obsidian-card transition-colors group text-obsidian-neutral hover:text-obsidian-accent"><ArrowRight className="w-6 h-6" /></button>
+                                
+                                <div className="absolute top-0 right-0 w-64 h-64 bg-obsidian-accent/10 blur-[80px] rounded-full pointer-events-none"></div>
+                                
+                                <div className="relative z-10 mt-auto md:mt-0">
+                                    <div className="inline-block px-3 py-1 mb-4 text-xs font-bold tracking-wider text-obsidian-accent uppercase border border-obsidian-border rounded-md font-sans bg-obsidian-accent/5">{project.category}</div>
+                                    <h3 className="text-2xl sm:text-3xl md:text-5xl font-display font-black mb-6 text-obsidian-text leading-tight uppercase tracking-wide group-hover:text-obsidian-accent transition-colors">{project.title}</h3>
+                                    <p className="text-sm sm:text-base md:text-lg text-obsidian-text max-w-lg mb-8 font-light">{project.desc}</p>
+                                </div>
+                                <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 border-t border-obsidian-border pt-8">
+                                    {project.metrics.map((m, i) => <div key={i}><div className="text-obsidian-text font-display font-bold text-base sm:text-lg md:text-xl">{m}</div></div>)}
+                                </div>
+                            </a>
+                        </div>
                     </div>
                 </div>
             );
         };
 
-        // 6. Flashlight Grid (With Floating Animation)
+        // 7. Flashlight Grid (With Floating Animation)
         const FlashlightGrid = () => {
             const containerRef = useRef(null);
             const handleMouseMove = (e) => {
@@ -564,8 +761,8 @@
                             <div className="flashlight-card rounded-xl p-6 md:p-8 h-full group">
                                 <div className="relative z-10">
                                     <div className="bg-obsidian-bg w-16 h-16 rounded-lg flex items-center justify-center mb-6 border border-obsidian-border group-hover:border-obsidian-accent transition-colors duration-300">{item.icon}</div>
-                                    <h3 className="text-xl md:text-2xl font-display font-bold mb-3 text-white group-hover:text-obsidian-accent transition-colors tracking-tight">{item.title}</h3>
-                                    <p className="text-sm md:text-base text-obsidian-text leading-relaxed group-hover:text-white transition-colors font-sans">{item.desc}</p>
+                                    <h3 className="text-xl md:text-2xl font-display font-bold mb-3 text-obsidian-text group-hover:text-obsidian-accent transition-colors tracking-tight">{item.title}</h3>
+                                    <p className="text-sm md:text-base text-obsidian-text leading-relaxed group-hover:text-obsidian-text transition-colors font-sans">{item.desc}</p>
                                 </div>
                             </div>
                         </Reveal>
@@ -574,7 +771,7 @@
             );
         };
 
-        // 7. Work Experience (Static & Updated)
+        // 8. Work Experience (Static & Updated)
         const WorkExperience = () => {
             const experiences = [
                 { 
@@ -624,24 +821,24 @@
             ];
 
             return (
-                <div className="space-y-12">
+                <div className="space-y-8 sm:space-y-12">
                     {experiences.map((exp, i) => (
                         <Reveal key={i} delay={i * 150}>
                             <div className="relative pl-6 md:pl-8 border-l border-obsidian-border hover:border-obsidian-accent transition-colors duration-500 group">
                                 <div className="absolute -left-[5px] top-2 w-2.5 h-2.5 rounded-full bg-obsidian-bg border border-obsidian-border group-hover:bg-obsidian-accent transition-colors duration-300"></div>
-                                <div className="p-6 rounded-xl bg-obsidian-card hover:bg-[#1C2128] transition-all duration-300 border border-transparent hover:border-obsidian-border">
+                                <div className="p-4 sm:p-6 rounded-xl bg-obsidian-card hover:bg-obsidian-bg transition-all duration-300 border border-transparent hover:border-obsidian-border">
                                     <div className="flex flex-col md:flex-row justify-between md:items-start mb-4 gap-2">
                                         <div>
-                                            <h3 className="text-xl md:text-2xl font-display font-bold text-white group-hover:text-obsidian-accent transition-colors leading-tight">{exp.role}</h3>
-                                            <div className="text-sm font-semibold text-obsidian-accent flex items-center gap-2 mt-1">
+                                            <h3 className="text-lg sm:text-xl md:text-2xl font-display font-bold text-obsidian-text group-hover:text-obsidian-accent transition-colors leading-tight">{exp.role}</h3>
+                                            <div className="text-xs sm:text-sm font-semibold text-obsidian-accent flex items-center gap-2 mt-1">
                                                 {exp.company}
                                                 <span className="w-1 h-1 bg-obsidian-neutral rounded-full"></span>
                                                 <span className="text-obsidian-neutral font-normal">{exp.type}</span>
                                             </div>
                                         </div>
-                                        <span className="text-xs font-mono text-obsidian-neutral border border-obsidian-border px-2 py-1 rounded bg-obsidian-bg whitespace-nowrap">{exp.period}</span>
+                                        <span className="text-xs font-mono text-obsidian-neutral border border-obsidian-border px-2 py-1 rounded bg-obsidian-bg whitespace-nowrap w-fit">{exp.period}</span>
                                     </div>
-                                    <ul className="text-obsidian-text leading-relaxed text-sm list-disc pl-4 space-y-2 marker:text-obsidian-neutral group-hover:marker:text-obsidian-accent marker:transition-colors">
+                                    <ul className="text-obsidian-text leading-relaxed text-xs sm:text-sm list-disc pl-4 space-y-2 marker:text-obsidian-neutral group-hover:marker:text-obsidian-accent marker:transition-colors">
                                         {exp.desc.map((point, j) => (
                                             <li key={j}>{point}</li>
                                         ))}
@@ -654,7 +851,7 @@
             );
         };
 
-        // 8. Product List (Active Cards)
+        // 9. Product List (Active Cards)
         const ProductList = () => {
             const products = [
                 { name: "Analytics Dashboard", tag: "B2B SaaS", desc: "Real-time data viz platform." },
@@ -666,9 +863,9 @@
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     {products.map((p, i) => (
                         <Reveal key={i} delay={i * 100}>
-                            <div className="active-product-card p-6 border border-obsidian-border rounded-xl bg-obsidian-card hover:bg-[#1C2128] transition-all duration-300 cursor-default group h-full">
+                            <div className="active-product-card p-6 border border-obsidian-border rounded-xl bg-obsidian-card hover:bg-obsidian-bg transition-all duration-300 cursor-default group h-full">
                                 <div className="flex justify-between items-start mb-4">
-                                    <h4 className="font-display font-bold text-white text-lg group-hover:text-obsidian-accent transition-colors">{p.name}</h4>
+                                    <h4 className="font-display font-bold text-obsidian-text text-lg group-hover:text-obsidian-accent transition-colors">{p.name}</h4>
                                     <span className="text-[10px] uppercase tracking-wider text-obsidian-neutral border border-obsidian-border px-2 py-1 rounded bg-obsidian-bg">{p.tag}</span>
                                 </div>
                                 <p className="text-obsidian-text text-sm">{p.desc}</p>
@@ -679,7 +876,7 @@
             );
         };
 
-        // 9. NEW SKILLS & CERTIFICATIONS COMPONENT
+        // 10. NEW SKILLS & CERTIFICATIONS COMPONENT
         const Skills = () => {
             // New Technical Skills List
             const technical = [
@@ -705,7 +902,7 @@
                     <div className="flex flex-col gap-12">
                         {/* Technical Skills - The System Grid */}
                         <Reveal>
-                            <h3 className="text-lg font-bold mb-8 flex items-center gap-2 text-white font-display uppercase tracking-wider">
+                            <h3 className="text-lg font-bold mb-8 flex items-center gap-2 text-obsidian-text font-display uppercase tracking-wider">
                                 <Code2 className="w-5 h-5 text-obsidian-accent" /> Technical Skills
                             </h3>
                             <div className="tech-scan-container bg-obsidian-card border border-obsidian-border rounded-xl p-6 relative">
@@ -721,7 +918,7 @@
 
                         {/* Certifications - The Levitating Cards */}
                         <Reveal delay={200}>
-                            <h3 className="text-lg font-bold mb-8 flex items-center gap-2 text-white font-display uppercase tracking-wider">
+                            <h3 className="text-lg font-bold mb-8 flex items-center gap-2 text-obsidian-text font-display uppercase tracking-wider">
                                 <Award className="w-5 h-5 text-obsidian-accent" /> Certifications
                             </h3>
                             <div className="bg-obsidian-bg/30 border border-obsidian-border rounded-xl p-8 relative overflow-hidden flex flex-col gap-6">
@@ -730,7 +927,7 @@
                                     const anim = i % 2 === 0 ? 'levitate-1' : 'levitate-2';
                                     return (
                                         <div key={i} className={`${anim} bg-obsidian-card/80 backdrop-blur-sm border border-obsidian-border rounded-lg p-4 shadow-lg cursor-default hover:border-obsidian-accent transition-colors duration-300`}>
-                                            <h4 className="text-white font-display font-bold text-base leading-tight mb-1">{cert.title}</h4>
+                                            <h4 className="text-obsidian-text font-display font-bold text-base leading-tight mb-1">{cert.title}</h4>
                                             <p className="text-obsidian-accent text-xs font-mono mb-1">{cert.org}</p>
                                             <p className="text-obsidian-neutral text-[10px] uppercase tracking-wider">{cert.validity}</p>
                                         </div>
@@ -743,7 +940,7 @@
             );
         };
 
-        // 10. Video Showcase Component
+        // 11. Video Showcase Component
         const VideoShowcase = () => {
             const videos = [
                 { 
@@ -782,7 +979,7 @@
                                     </div>
                                 </div>
                                 <div className="p-6">
-                                    <h3 className="text-lg font-display font-bold text-white group-hover:text-obsidian-accent transition-colors leading-tight">
+                                    <h3 className="text-lg font-display font-bold text-obsidian-text group-hover:text-obsidian-accent transition-colors leading-tight">
                                         {vid.title}
                                     </h3>
                                 </div>
@@ -795,6 +992,20 @@
 
         const App = () => {
             const [isContactOpen, setIsContactOpen] = useState(false);
+            const [isDarkMode, setIsDarkMode] = useState(true);
+
+            useEffect(() => {
+                if (isDarkMode) {
+                    document.body.setAttribute('data-theme', 'dark');
+                } else {
+                    document.body.setAttribute('data-theme', 'light');
+                }
+            }, [isDarkMode]);
+
+            const toggleTheme = () => {
+                setIsDarkMode(!isDarkMode);
+            };
+
             const tools = ["JIRA", "Figma", "Lovable", "Bolt", "Replit", "Miro", "Confluence", "Cursor", "JIRA", "Figma", "Lovable", "Bolt", "Replit", "Miro", "Confluence", "Cursor"].map((t, i) => <span key={i} className="text-xl md:text-2xl font-display font-black text-obsidian-neutral hover:text-obsidian-accent transition-colors tracking-tight uppercase">{t}</span>);
 
             const HeroContent = () => (
@@ -805,54 +1016,65 @@
                             <span className="text-obsidian-accent text-xs font-mono font-semibold tracking-widest uppercase">Available for work</span>
                         </div>
                         <div className="mb-8">
-                            <SpotlightHeading text="BUILDING PRODUCTS" />
-                            <SpotlightHeading text="THAT USERS LOVE." className="mt-[-1rem] md:mt-[-2rem] text-obsidian-accent/90" />
+                            <MaskedHeading text="BUILDING PRODUCTS" />
+                            <MaskedHeading text="THAT USERS LOVE." className="mt-[-1rem] md:mt-[-2rem]" />
                         </div>
-                        <Reveal delay={800} className="max-w-xl text-base md:text-lg text-obsidian-text mb-12 leading-relaxed font-normal">
+                        <Reveal delay={800} className="max-w-xl text-4xl sm:text-base md:text-lg text-obsidian-text mb-12 leading-relaxed font-normal">
                             Hi Myself Hardik. I love building products that make people’s lives easier. I enjoy taking something complex, breaking it down, and turning it into a simple, intuitive experience that actually works for users.
                         </Reveal>
-                        <Reveal delay={1000} className="flex gap-6">
-                            <button className="beam-btn px-6 md:px-8 py-4 text-sm uppercase tracking-widest flex items-center gap-2 group border-obsidian-accent/50 shadow-[0_0_15px_rgba(0,212,176,0.3)]">View Projects <ArrowUpRight className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" /></button>
-                            <button className="px-6 md:px-8 py-4 text-obsidian-text hover:text-white transition-colors border-b border-transparent hover:border-obsidian-accent text-sm uppercase tracking-widest font-display font-bold">Read Manifesto</button>
+                        <Reveal delay={1000} className="flex flex-col sm:flex-row gap-4 sm:gap-6">
+                            <a href="https://drive.google.com/drive/folders/1XDyBJY1Wk7y6S5QkYceA3EFuEKuNc3JC?usp=sharing" target="_blank" rel="noopener noreferrer" className="beam-btn px-6 md:px-8 py-4 text-sm uppercase tracking-widest flex items-center justify-center gap-2 group border-obsidian-accent/50 shadow-[0_0_15px_rgba(0,212,176,0.3)]">View Projects <ArrowUpRight className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" /></a>
+                            <a href="https://drive.google.com/file/d/1elOM212hp0WOGFrxzFBZ1saBxkZIt3G-/view?usp=sharing" target="_blank" rel="noopener noreferrer" className="px-6 md:px-8 py-4 text-obsidian-text hover:text-obsidian-accent transition-colors border-b border-transparent hover:border-obsidian-accent text-sm uppercase tracking-widest font-display font-bold flex items-center justify-center">Resume</a>
                         </Reveal>
                     </div>
                 </section>
             );
 
             return (
-                <div className="min-h-screen relative bg-obsidian-bg text-obsidian-text selection:bg-obsidian-accent selection:text-obsidian-bg font-sans overflow-x-hidden">
+                <div className="min-h-screen relative bg-obsidian-bg text-obsidian-text selection:bg-obsidian-accent selection:text-obsidian-bg font-sans overflow-x-hidden transition-colors duration-300">
                     <div className="fixed inset-0 pointer-events-none z-0 tech-grid"></div>
-                    <nav className="fixed top-0 left-0 right-0 z-50 flex justify-between items-center px-6 py-6 md:px-12 backdrop-blur-md bg-obsidian-bg/80 border-b border-obsidian-border">
-                        <div className="text-2xl font-black tracking-tighter text-white hover:text-obsidian-accent transition-colors cursor-pointer font-display">Hardik.</div>
-                        <button 
-                            onClick={() => setIsContactOpen(true)}
-                            className="beam-btn px-6 py-2 text-xs font-bold uppercase tracking-widest transition-transform active:scale-95"
-                        >
-                            Let's Talk
-                        </button>
+                    <div className="nebula-bg"></div>
+                    <BackgroundParticles />
+                    <nav className="fixed top-0 left-0 right-0 z-50 flex justify-between items-center px-6 py-6 md:px-12 backdrop-blur-md bg-obsidian-bg/80 border-b border-obsidian-border transition-colors duration-300">
+                        <div className="text-2xl font-black tracking-tighter text-obsidian-text hover:text-obsidian-accent transition-colors cursor-pointer font-display">Hardik.</div>
+                        <div className="flex items-center gap-4">
+                            <button 
+                                onClick={toggleTheme}
+                                className="p-2 rounded-full text-obsidian-neutral hover:text-obsidian-accent transition-colors"
+                                aria-label="Toggle Theme"
+                            >
+                                {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                            </button>
+                            <button 
+                                onClick={() => setIsContactOpen(true)}
+                                className="beam-btn px-6 py-2 text-xs font-bold uppercase tracking-widest transition-transform active:scale-95"
+                            >
+                                Let's Talk
+                            </button>
+                        </div>
                     </nav>
                     <FluidGridHero><HeroContent /></FluidGridHero>
-                    <section className="py-16 border-y border-obsidian-border bg-obsidian-bg"><Marquee items={tools} speed="35s" /></section>
-                    <section className="py-24 md:py-32 px-6 md:px-12 relative z-10"><div className="max-w-6xl mx-auto"><Reveal className="mb-20"><h2 className="text-4xl md:text-6xl font-display font-black mb-6 text-white w-fit uppercase tracking-tight flex items-center gap-4">Expertise <div className="h-px bg-obsidian-border w-24 grow-line"></div></h2><p className="text-obsidian-text max-w-lg text-lg">Combining rigorous analysis with empathetic research to drive sustainable growth.</p></Reveal><FlashlightGrid /></div></section>
+                    <section className="py-12 border-y border-obsidian-border bg-obsidian-bg"><Marquee items={tools} speed="35s" /></section>
+                    <section className="py-16 md:py-24 px-6 md:px-12 relative z-10"><div className="max-w-6xl mx-auto"><Reveal className="mb-12 md:mb-20"><h2 className="text-4xl md:text-6xl font-display font-black mb-6 text-obsidian-text w-fit uppercase tracking-tight flex items-center gap-4">Expertise <div className="h-px bg-obsidian-border w-16 md:w-24 grow-line"></div></h2><p className="text-obsidian-text max-w-lg text-lg">Combining rigorous analysis with empathetic research to drive sustainable growth.</p></Reveal><FlashlightGrid /></div></section>
                     
                     {/* Main Content Split: Experience (Left) | Skills & Products (Right) */}
-                    <section className="py-24 md:py-32 px-6 md:px-12 border-y border-obsidian-border bg-obsidian-card">
+                    <section className="py-16 md:py-24 px-6 md:px-12 border-y border-obsidian-border bg-obsidian-card">
                          <div className="max-w-6xl mx-auto">
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-start">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
                                 <div>
                                     <Reveal className="mb-12">
-                                        <h2 className="text-3xl font-display font-bold mb-6 flex items-center gap-4 text-white uppercase tracking-tight">
+                                        <h2 className="text-3xl font-display font-bold mb-6 flex items-center gap-4 text-obsidian-text uppercase tracking-tight">
                                             Work Experience 
                                             <div className="h-px bg-obsidian-border flex-grow grow-line"></div>
                                         </h2>
                                     </Reveal>
                                     <WorkExperience />
                                 </div>
-                                <div className="flex flex-col gap-20">
+                                <div className="flex flex-col gap-12 md:gap-20">
                                     <Skills />
                                     <div>
                                         <Reveal className="mb-12">
-                                            <h2 className="text-3xl font-display font-bold mb-6 flex items-center gap-4 text-white uppercase tracking-tight">
+                                            <h2 className="text-3xl font-display font-bold mb-6 flex items-center gap-4 text-obsidian-text uppercase tracking-tight">
                                                 Other Products 
                                                 <div className="h-px bg-obsidian-border flex-grow grow-line"></div>
                                             </h2>
@@ -864,20 +1086,20 @@
                         </div>
                     </section>
 
-                    <section className="py-24 md:py-32 px-6 md:px-12"><div className="max-w-6xl mx-auto"><Reveal className="mb-24 flex flex-col md:flex-row justify-between items-end"><div><h2 className="text-4xl md:text-6xl font-display font-black mb-4 text-white uppercase tracking-tight flex items-center gap-4">Selected Work <div className="h-px bg-obsidian-border w-24 grow-line"></div></h2><p className="text-obsidian-text">Deep dives into my most impactful work.</p></div></Reveal><div className="flex justify-center pb-20"><ProjectRotator /></div></div></section>
+                    <section className="py-16 md:py-24 px-6 md:px-12"><div className="max-w-6xl mx-auto"><Reveal className="mb-16 md:mb-24 flex flex-col md:flex-row justify-between items-end"><div><h2 className="text-4xl md:text-6xl font-display font-black mb-4 text-obsidian-text uppercase tracking-tight flex items-center gap-4">Selected Work <div className="h-px bg-obsidian-border w-16 md:w-24 grow-line"></div></h2><p className="text-obsidian-text">Deep dives into my most impactful work.</p></div></Reveal><div className="flex justify-center pb-20"><ProjectRotator /></div></div></section>
                     
                     {/* Featured Videos Section */}
-                    <section className="py-24 md:py-32 px-6 md:px-12 overflow-hidden bg-obsidian-card border-t border-obsidian-border">
+                    <section className="py-16 md:py-24 px-6 md:px-12 overflow-hidden bg-obsidian-card border-t border-obsidian-border">
                         <div className="max-w-6xl mx-auto">
-                            <Reveal className="text-center mb-20">
-                                <h2 className="text-4xl font-display font-black mb-4 text-white uppercase tracking-tight flex items-center justify-center gap-4">Featured Demos <div className="h-px bg-obsidian-border w-24 grow-line"></div></h2>
+                            <Reveal className="text-center mb-16 md:mb-20">
+                                <h2 className="text-4xl font-display font-black mb-4 text-obsidian-text uppercase tracking-tight flex items-center justify-center gap-4">Featured Demos <div className="h-px bg-obsidian-border w-16 md:w-24 grow-line"></div></h2>
                                 <p className="text-obsidian-text">A closer look at the products I've built.</p>
                             </Reveal>
                             <VideoShowcase />
                         </div>
                     </section>
 
-                    <footer className="py-16 px-6 border-t border-obsidian-border bg-obsidian-bg"><div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8"><div className="flex flex-col gap-2"><div className="text-2xl font-black text-white font-display tracking-tighter">Hardik</div><div className="text-obsidian-neutral text-sm font-mono">© 2024. Obsidian Edition.</div></div><div className="flex gap-4"><a href="#" className="p-4 rounded-lg bg-obsidian-bg border border-obsidian-border hover:bg-obsidian-card hover:scale-110 hover:text-obsidian-accent transition-all duration-300 group"><Linkedin className="w-5 h-5 opacity-70 group-hover:opacity-100" /></a><a href="#" className="p-4 rounded-lg bg-obsidian-bg border border-obsidian-border hover:bg-obsidian-card hover:scale-110 hover:text-orange-400 transition-all duration-300 group"><ProductHunt className="w-5 h-5 opacity-70 group-hover:opacity-100" /></a><a href="#" className="p-4 rounded-lg bg-obsidian-bg border border-obsidian-border hover:bg-obsidian-card hover:scale-110 hover:text-green-400 transition-all duration-300 group"><Mail className="w-5 h-5 opacity-70 group-hover:opacity-100" /></a></div></div></footer>
+                    <footer className="py-12 md:py-16 px-6 border-t border-obsidian-border bg-obsidian-bg"><div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8"><div className="flex flex-col gap-2 text-center md:text-left"><div className="text-2xl font-black text-obsidian-text font-display tracking-tighter">Hardik</div><div className="text-obsidian-neutral text-sm font-mono">© 2024. Obsidian Edition.</div></div><div className="flex gap-4"><a href="#" className="p-4 rounded-lg bg-obsidian-bg border border-obsidian-border hover:bg-obsidian-card hover:scale-110 hover:text-obsidian-accent transition-all duration-300 group"><Linkedin className="w-5 h-5 opacity-70 group-hover:opacity-100" /></a><a href="#" className="p-4 rounded-lg bg-obsidian-bg border border-obsidian-border hover:bg-obsidian-card hover:scale-110 hover:text-orange-400 transition-all duration-300 group"><ProductHunt className="w-5 h-5 opacity-70 group-hover:opacity-100" /></a><a href="#" className="p-4 rounded-lg bg-obsidian-bg border border-obsidian-border hover:bg-obsidian-card hover:scale-110 hover:text-green-400 transition-all duration-300 group"><Mail className="w-5 h-5 opacity-70 group-hover:opacity-100" /></a></div></div></footer>
                     
                     <ContactModal isOpen={isContactOpen} onClose={() => setIsContactOpen(false)} />
                 </div>
